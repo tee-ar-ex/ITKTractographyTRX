@@ -13,13 +13,43 @@ if(NOT trx-cpp_FOUND)
     include(FetchContent)
 
     # Pass ITK-provided Eigen and ZLIB targets so trx-cpp skips its own
-    # find_package calls and uses them directly.
-    set(TRX_EIGEN3_TARGET "ITK::ITKEigen3Module")
+    # find_package calls and uses them directly. ITK names its Eigen target
+    # differently by version, so probe -- an unset/absent target makes trx-cpp
+    # fetch its own Eigen, whose headers then collide with ITK's bundled Eigen:
+    #   ITK v6: ITK::ITKEigen3Module
+    #   ITK v5: ITKInternalEigen3::Eigen
+    set(TRX_EIGEN3_TARGET "")
+    foreach(_trx_eigen_cand ITK::ITKEigen3Module ITKEigen3Module ITK::ITKEigen ITKInternalEigen3::Eigen)
+      if(TARGET ${_trx_eigen_cand})
+        set(TRX_EIGEN3_TARGET "${_trx_eigen_cand}")
+        break()
+      endif()
+    endforeach()
+    unset(_trx_eigen_cand)
+    if(NOT TRX_EIGEN3_TARGET)
+      message(FATAL_ERROR
+        "TractographyTRX: ITK exports no recognized Eigen3 target; trx-cpp would "
+        "fetch its own Eigen and collide with ITK's bundled Eigen headers.")
+    endif()
 
-    if(TARGET ITKZLIBModule)
-      set(TRX_ZLIB_TARGET "ITKZLIBModule")
-    else()
-      set(TRX_ZLIB_TARGET "ITK::ITKZLIBModule")
+    # ITK exports its bundled ZLIB under different target names by version:
+    #   ITK v6: ITK::ITKZLIBModule (namespaced export set)
+    #   ITK v5: zlib               (non-namespaced export set; no module target)
+    # find_package(ITK) above has already defined these, so probe for whichever
+    # this ITK provides. Assigning a name ITK does not export makes libzip's
+    # 'zip' link to a phantom target and fails at generate ("target not found").
+    set(TRX_ZLIB_TARGET "")
+    foreach(_trx_zlib_cand ITK::ITKZLIBModule ITKZLIBModule ITK::zlib zlib)
+      if(TARGET ${_trx_zlib_cand})
+        set(TRX_ZLIB_TARGET "${_trx_zlib_cand}")
+        break()
+      endif()
+    endforeach()
+    unset(_trx_zlib_cand)
+    if(NOT TRX_ZLIB_TARGET)
+      message(FATAL_ERROR
+        "TractographyTRX: ITK exports none of ITK::ITKZLIBModule / ITKZLIBModule "
+        "/ ITK::zlib / zlib as a target; cannot bridge ITK's ZLIB to libzip.")
     endif()
 
     # Bridge ITK's ZLIB to the standard ZLIB::ZLIB target so that libzip's
@@ -62,6 +92,28 @@ if(NOT trx-cpp_FOUND)
     unset(_saved_BUILD_SHARED_LIBS)
     if(TARGET trx)
       set_target_properties(trx PROPERTIES POSITION_INDEPENDENT_CODE ON)
+      # trx-cpp includes <Eigen/Core>. ITK v6 exposes Eigen at that path via its
+      # Eigen target, but ITK v5 mangles Eigen to <itkeigen/Eigen/...> and lists
+      # only the parent dir, so plain <Eigen/Core> does not resolve. Add the
+      # directory that actually contains Eigen/ so the include works on both.
+      itk_module_load(ITKEigen3)
+      set(_trx_eigen_inc "")
+      foreach(_d ${ITKEigen3_INCLUDE_DIRS})
+        get_filename_component(_d "${_d}" ABSOLUTE)
+        if(EXISTS "${_d}/Eigen/Core")
+          set(_trx_eigen_inc "${_d}")
+          break()
+        elseif(EXISTS "${_d}/itkeigen/Eigen/Core")
+          set(_trx_eigen_inc "${_d}/itkeigen")
+          break()
+        endif()
+      endforeach()
+      if(_trx_eigen_inc)
+        target_include_directories(trx PUBLIC "${_trx_eigen_inc}")
+        message(STATUS "TractographyTRX Eigen include: ${_trx_eigen_inc}")
+      endif()
+      unset(_d)
+      unset(_trx_eigen_inc)
     endif()
     if(TARGET zip)
       set_target_properties(zip PROPERTIES POSITION_INDEPENDENT_CODE ON)
