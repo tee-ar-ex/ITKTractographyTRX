@@ -26,8 +26,8 @@ jobs:
   build-test-package-python:
     needs: check-commit
     if: needs.check-commit.outputs.enabled == 'true'
-    uses: InsightSoftwareConsortium/ITKRemoteModuleBuildTestPackageAction/.github/workflows/build-test-package-python.yml@main
+    uses: InsightSoftwareConsortium/ITKRemoteModuleBuildTestPackageAction/.github/workflows/build-test-package-python.yml@v5.4.7
     with:
       cmake-options: ""
-      itk-wheel-tag: "v5.4.5"
-      itk-python-package-tag: "v5.4.5"
+      itk-wheel-tag: "v5.4.7"
+      itk-python-package-tag: "v5.4.7"
