@@ -60,8 +60,8 @@ itkTrxReadWriteTest(int argc, char * argv[])
     const auto nbStreamlines = output->GetNumberOfStreamlines();
     if (nbVertices != 5 || nbStreamlines != 2)
     {
-      std::cerr << "Unexpected vertex or streamline count. vertices=" << nbVertices
-                << " streamlines=" << nbStreamlines << std::endl;
+      std::cerr << "Unexpected vertex or streamline count. vertices=" << nbVertices << " streamlines=" << nbStreamlines
+                << std::endl;
       return false;
     }
     const auto & offsets = output->GetOffsets();

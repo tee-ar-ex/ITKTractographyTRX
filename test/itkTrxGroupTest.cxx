@@ -343,7 +343,7 @@ TestGroupColorFromDpg(const std::string & basePath)
     const std::string dpgGroupDir = writePath + "/dpg/GroupA";
     itksys::SystemTools::MakeDirectory(dpgGroupDir);
     const std::string colorFile = dpgGroupDir + "/color.3.float32";
-    std::ofstream ofs(colorFile, std::ios::binary);
+    std::ofstream     ofs(colorFile, std::ios::binary);
     if (!ofs)
     {
       std::cerr << "[ColorFromDpg] Failed to open color file for writing.\n";
@@ -384,8 +384,8 @@ TestGroupColorFromDpg(const std::string & basePath)
   {
     if (std::abs(color[i] - expectedColor[static_cast<size_t>(i)]) > 1e-5f)
     {
-      std::cerr << "[ColorFromDpg] Color component " << i << " mismatch: " << color[i]
-                << " expected " << expectedColor[static_cast<size_t>(i)] << "\n";
+      std::cerr << "[ColorFromDpg] Color component " << i << " mismatch: " << color[i] << " expected "
+                << expectedColor[static_cast<size_t>(i)] << "\n";
       return false;
     }
   }
@@ -629,8 +629,8 @@ TestGroupRoundTrip(const std::string & basePath)
   // Verify streamline counts
   if (data->GetNumberOfStreamlines() != nStreamlines)
   {
-    std::cerr << "[RoundTrip] Expected " << nStreamlines << " streamlines, got "
-              << data->GetNumberOfStreamlines() << "\n";
+    std::cerr << "[RoundTrip] Expected " << nStreamlines << " streamlines, got " << data->GetNumberOfStreamlines()
+              << "\n";
     return false;
   }
 
@@ -671,7 +671,7 @@ TestGroupRoundTrip(const std::string & basePath)
   }
 
   // Verify DPV signal length
-  auto sig = data->GetDpvField("signal");
+  auto         sig = data->GetDpvField("signal");
   const size_t expectedSigLen = nStreamlines * nVerticesPerSL;
   if (sig.size() != expectedSigLen)
   {
@@ -869,7 +869,7 @@ TestGroupGetDpgFieldNames(const std::string & basePath)
   }
 
   // GetDpgFieldNames on a group with no DPG fields should return empty.
-  auto groupNoFields = itk::TrxGroup::New();
+  auto       groupNoFields = itk::TrxGroup::New();
   const auto emptyNames = groupNoFields->GetDpgFieldNames();
   if (!emptyNames.empty())
   {

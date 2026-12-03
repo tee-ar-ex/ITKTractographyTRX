@@ -75,8 +75,8 @@ ReadArg(int & i, int argc, char * argv[], std::string & value)
 bool
 ParseAtlasSpec(const std::string & spec, AtlasSpec & out)
 {
-  std::stringstream ss(spec);
-  std::string part;
+  std::stringstream        ss(spec);
+  std::string              part;
   std::vector<std::string> parts;
   while (std::getline(ss, part, ','))
   {
@@ -96,7 +96,7 @@ std::string
 BuildTempOutputPath(const std::string & inputPath, bool inputIsDirectory)
 {
   const std::filesystem::path inPath(inputPath);
-  const std::string suffix = ".tmp_add_groups";
+  const std::string           suffix = ".tmp_add_groups";
   if (inputIsDirectory)
   {
     return (inPath.string() + suffix);
@@ -107,7 +107,7 @@ BuildTempOutputPath(const std::string & inputPath, bool inputIsDirectory)
 bool
 ReplaceArtifact(const std::string & src, const std::string & dst, bool dstIsDirectory)
 {
-  std::error_code ec;
+  std::error_code       ec;
   std::filesystem::path srcPath(src);
   std::filesystem::path dstPath(dst);
 
@@ -134,10 +134,10 @@ ReplaceArtifact(const std::string & src, const std::string & dst, bool dstIsDire
 int
 main(int argc, char * argv[])
 {
-  std::string inputPath;
-  std::string outputPath;
-  bool inPlace = false;
-  unsigned int dilationRadius = 0;
+  std::string            inputPath;
+  std::string            outputPath;
+  bool                   inPlace = false;
+  unsigned int           dilationRadius = 0;
   std::vector<AtlasSpec> atlasSpecs;
 
   for (int i = 1; i < argc; ++i)
@@ -226,11 +226,11 @@ main(int argc, char * argv[])
     return EXIT_FAILURE;
   }
 
-  const bool outputIsInPlace = inPlace || (outputPath == inputPath);
+  const bool        outputIsInPlace = inPlace || (outputPath == inputPath);
   const std::string finalOutputPath = outputIsInPlace ? inputPath : outputPath;
 
   std::error_code ec;
-  const bool inputIsDirectory = std::filesystem::is_directory(std::filesystem::path(inputPath), ec);
+  const bool      inputIsDirectory = std::filesystem::is_directory(std::filesystem::path(inputPath), ec);
   if (ec)
   {
     std::cerr << "Failed to inspect input path: " << ec.message() << "\n";
