@@ -92,28 +92,31 @@ if(NOT trx-cpp_FOUND)
     unset(_saved_BUILD_SHARED_LIBS)
     if(TARGET trx)
       set_target_properties(trx PROPERTIES POSITION_INDEPENDENT_CODE ON)
-      # trx-cpp includes <Eigen/Core>. ITK v6 exposes Eigen at that path via its
-      # Eigen target, but ITK v5 mangles Eigen to <itkeigen/Eigen/...> and lists
-      # only the parent dir, so plain <Eigen/Core> does not resolve. Add the
-      # directory that actually contains Eigen/ so the include works on both.
+      # trx-cpp includes <Eigen/Core>. ITK's internal Eigen is exposed only as
+      # <itkeigen/Eigen/...> (ITK v5, and ITK main since May 2026), so plain
+      # <Eigen/Core> does not resolve through ITK's Eigen target. In that case add
+      # the itkeigen directory to trx. When an include dir already holds
+      # Eigen/Core (e.g. ITK_USE_SYSTEM_EIGEN=ON), ITK's target provides it and
+      # nothing is added.
+      #
+      # trx is installed and exported, so the build-tree path (which is in ITK's
+      # source tree for in-tree/superbuild builds) must not reach the installed
+      # interface; installs use the itkeigen headers ITK installs instead.
       itk_module_load(ITKEigen3)
-      set(_trx_eigen_inc "")
       foreach(_d ${ITKEigen3_INCLUDE_DIRS})
         get_filename_component(_d "${_d}" ABSOLUTE)
         if(EXISTS "${_d}/Eigen/Core")
-          set(_trx_eigen_inc "${_d}")
           break()
         elseif(EXISTS "${_d}/itkeigen/Eigen/Core")
-          set(_trx_eigen_inc "${_d}/itkeigen")
+          target_include_directories(trx PUBLIC
+            "$<BUILD_INTERFACE:${_d}/itkeigen>"
+            "$<INSTALL_INTERFACE:${ITK_INSTALL_INCLUDE_DIR}/itkeigen>"
+          )
+          message(STATUS "TractographyTRX Eigen include: ${_d}/itkeigen")
           break()
         endif()
       endforeach()
-      if(_trx_eigen_inc)
-        target_include_directories(trx PUBLIC "${_trx_eigen_inc}")
-        message(STATUS "TractographyTRX Eigen include: ${_trx_eigen_inc}")
-      endif()
       unset(_d)
-      unset(_trx_eigen_inc)
     endif()
     if(TARGET zip)
       set_target_properties(zip PROPERTIES POSITION_INDEPENDENT_CODE ON)
