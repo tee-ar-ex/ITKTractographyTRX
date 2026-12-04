@@ -53,11 +53,10 @@ public:
   virtual TrxStreamlineData::PointType
   GetPointLpsAtIndex(TrxStreamlineData::SizeValueType index) const = 0;
   virtual void
-  ForEachStreamlineRaw(
-    const std::function<void(TrxStreamlineData::SizeValueType,
-                             const void *,
-                             TrxStreamlineData::SizeValueType,
-                             TrxStreamlineData::CoordinateType)> & fn) const = 0;
+  ForEachStreamlineRaw(const std::function<void(TrxStreamlineData::SizeValueType,
+                                                const void *,
+                                                TrxStreamlineData::SizeValueType,
+                                                TrxStreamlineData::CoordinateType)> & fn) const = 0;
   virtual void
   Save(const std::string & filename, bool useCompression) const = 0;
   virtual std::shared_ptr<TrxHandleBase>
@@ -97,9 +96,8 @@ public:
   virtual trx::ConnectivityMatrixResult
   ComputeGroupConnectivity(const std::string & dpsFieldName) const = 0;
   virtual void
-  ForEachPositionsChunk(
-    size_t chunkBytes,
-    const std::function<void(trx::TrxScalarType, const void *, size_t, size_t)> & fn) const = 0;
+  ForEachPositionsChunk(size_t                                                                        chunkBytes,
+                        const std::function<void(trx::TrxScalarType, const void *, size_t, size_t)> & fn) const = 0;
 };
 
 namespace
@@ -117,7 +115,7 @@ ConvertVoxelToLps(const itk::TrxStreamlineData::MatrixType & ras)
 }
 
 bool
-GetVoxelToRasFromHeader(const json & header, TrxStreamlineData::MatrixType & ras)
+GetVoxelToRasFromHeader(const json11::Json & header, TrxStreamlineData::MatrixType & ras)
 {
   const auto rasValue = header["VOXEL_TO_RASMM"];
   if (!rasValue.is_array() || rasValue.array_items().size() != 4)
@@ -140,7 +138,7 @@ GetVoxelToRasFromHeader(const json & header, TrxStreamlineData::MatrixType & ras
 }
 
 bool
-GetDimensionsFromHeader(const json & header, TrxStreamlineData::DimensionsType & dims)
+GetDimensionsFromHeader(const json11::Json & header, TrxStreamlineData::DimensionsType & dims)
 {
   const auto dimsValue = header["DIMENSIONS"];
   if (!dimsValue.is_array() || dimsValue.array_items().size() != 3)
@@ -155,15 +153,15 @@ GetDimensionsFromHeader(const json & header, TrxStreamlineData::DimensionsType &
 }
 
 constexpr std::array<std::array<float, 3>, 10> k_GroupColorPalette = { { { { 0.89f, 0.10f, 0.11f } },
-                                                                          { { 0.12f, 0.47f, 0.71f } },
-                                                                          { { 0.20f, 0.63f, 0.17f } },
-                                                                          { { 1.00f, 0.50f, 0.00f } },
-                                                                          { { 0.55f, 0.34f, 0.29f } },
-                                                                          { { 0.97f, 0.51f, 0.75f } },
-                                                                          { { 0.50f, 0.50f, 0.50f } },
-                                                                          { { 0.89f, 0.82f, 0.11f } },
-                                                                          { { 0.73f, 0.48f, 0.69f } },
-                                                                          { { 0.07f, 0.82f, 0.82f } } } };
+                                                                         { { 0.12f, 0.47f, 0.71f } },
+                                                                         { { 0.20f, 0.63f, 0.17f } },
+                                                                         { { 1.00f, 0.50f, 0.00f } },
+                                                                         { { 0.55f, 0.34f, 0.29f } },
+                                                                         { { 0.97f, 0.51f, 0.75f } },
+                                                                         { { 0.50f, 0.50f, 0.50f } },
+                                                                         { { 0.89f, 0.82f, 0.11f } },
+                                                                         { { 0.73f, 0.48f, 0.69f } },
+                                                                         { { 0.07f, 0.82f, 0.82f } } } };
 } // namespace
 
 template <typename DT>
@@ -249,7 +247,7 @@ public:
   GetPointLpsAtIndex(TrxStreamlineData::SizeValueType index) const override
   {
     TrxStreamlineData::PointType point;
-    const auto &                data = m_Trx->streamlines->_data;
+    const auto &                 data = m_Trx->streamlines->_data;
     point[0] = -static_cast<double>(data(static_cast<Eigen::Index>(index), 0));
     point[1] = -static_cast<double>(data(static_cast<Eigen::Index>(index), 1));
     point[2] = static_cast<double>(data(static_cast<Eigen::Index>(index), 2));
@@ -257,11 +255,10 @@ public:
   }
 
   void
-  ForEachStreamlineRaw(
-    const std::function<void(TrxStreamlineData::SizeValueType,
-                             const void *,
-                             TrxStreamlineData::SizeValueType,
-                             TrxStreamlineData::CoordinateType)> & fn) const override
+  ForEachStreamlineRaw(const std::function<void(TrxStreamlineData::SizeValueType,
+                                                const void *,
+                                                TrxStreamlineData::SizeValueType,
+                                                TrxStreamlineData::CoordinateType)> & fn) const override
   {
     if (!m_Trx->streamlines || m_Trx->streamlines->_offsets.size() == 0)
     {
@@ -317,12 +314,7 @@ public:
             size_t                       maxStreamlines,
             uint32_t                     rngSeed) const override
   {
-    auto subset = m_Trx->query_aabb(minCorner,
-                                    maxCorner,
-                                    nullptr,
-                                    buildCacheForResult,
-                                    maxStreamlines,
-                                    rngSeed);
+    auto subset = m_Trx->query_aabb(minCorner, maxCorner, nullptr, buildCacheForResult, maxStreamlines, rngSeed);
     return std::make_shared<TypedTrxHandle<DT>>(std::move(subset));
   }
 
@@ -391,7 +383,7 @@ public:
     {
       return {};
     }
-    const auto & mat = dps->matrix();
+    const auto &       mat = dps->matrix();
     std::vector<float> result(static_cast<size_t>(mat.size()));
     for (Eigen::Index i = 0; i < mat.size(); ++i)
     {
@@ -419,7 +411,7 @@ public:
     {
       return {};
     }
-    const auto & data = it->second->_data;
+    const auto &       data = it->second->_data;
     std::vector<float> result(static_cast<size_t>(data.size()));
     for (Eigen::Index i = 0; i < data.size(); ++i)
     {
@@ -452,7 +444,7 @@ public:
     {
       return {};
     }
-    const auto & mat = dpg->matrix();
+    const auto &       mat = dpg->matrix();
     std::vector<float> result(static_cast<size_t>(mat.size()));
     for (Eigen::Index i = 0; i < mat.size(); ++i)
     {
@@ -472,9 +464,8 @@ public:
   }
 
   void
-  ForEachPositionsChunk(
-    size_t                                                                        chunkBytes,
-    const std::function<void(trx::TrxScalarType, const void *, size_t, size_t)> & fn) const override
+  ForEachPositionsChunk(size_t                                                                        chunkBytes,
+                        const std::function<void(trx::TrxScalarType, const void *, size_t, size_t)> & fn) const override
   {
     const auto & dir = m_Trx->uncompressed_folder_handle();
     if (dir.empty())
@@ -558,7 +549,7 @@ TrxStreamlineData::StreamlinePointRange::end() const
 std::vector<TrxStreamlineData::PointType>
 TrxStreamlineData::GetStreamline(SizeValueType streamlineIndex) const
 {
-  auto range = GetStreamlineRange(streamlineIndex);
+  auto                   range = GetStreamlineRange(streamlineIndex);
   std::vector<PointType> points;
   for (const auto & point : range)
   {
@@ -635,7 +626,7 @@ TrxStreamlineData::ForEachStreamlineChunked(
   if (m_PositionsLoaded && !m_Offsets.empty())
   {
     const SizeValueType nbStreamlines = GetNumberOfStreamlines();
-    auto visit = [&](const auto & positions) {
+    auto                visit = [&](const auto & positions) {
       using Scalar = typename std::remove_reference_t<decltype(positions)>::value_type;
       CoordinateType coordType = CoordinateType::Float32;
       if constexpr (std::is_same_v<Scalar, Eigen::half>)
@@ -656,13 +647,13 @@ TrxStreamlineData::ForEachStreamlineChunked(
           continue;
         }
         const SizeValueType count = static_cast<SizeValueType>(end - start);
-        const void * ptr = static_cast<const void *>(positions.data() + start * 3);
+        const void *        ptr = static_cast<const void *>(positions.data() + start * 3);
         if (requestedSystem == m_CoordinateSystem)
         {
           fn(i, ptr, count, coordType, m_CoordinateSystem);
           continue;
         }
-        const size_t total = static_cast<size_t>(count) * 3;
+        const size_t        total = static_cast<size_t>(count) * 3;
         std::vector<Scalar> temp(total);
         for (size_t v = 0; v < total; v += 3)
         {
@@ -698,7 +689,7 @@ TrxStreamlineData::ForEachStreamlineChunked(
       const size_t total = static_cast<size_t>(count) * 3;
       if (coordType == CoordinateType::Float16)
       {
-        const auto * src = static_cast<const Eigen::half *>(raw);
+        const auto *             src = static_cast<const Eigen::half *>(raw);
         std::vector<Eigen::half> temp(total);
         for (size_t i = 0; i < total; i += 3)
         {
@@ -710,7 +701,7 @@ TrxStreamlineData::ForEachStreamlineChunked(
       }
       else if (coordType == CoordinateType::Float64)
       {
-        const auto * src = static_cast<const double *>(raw);
+        const auto *        src = static_cast<const double *>(raw);
         std::vector<double> temp(total);
         for (size_t i = 0; i < total; i += 3)
         {
@@ -722,7 +713,7 @@ TrxStreamlineData::ForEachStreamlineChunked(
       }
       else
       {
-        const auto * src = static_cast<const float *>(raw);
+        const auto *       src = static_cast<const float *>(raw);
         std::vector<float> temp(total);
         for (size_t i = 0; i < total; i += 3)
         {
@@ -997,12 +988,12 @@ namespace
 {
 template <typename TScalar>
 void
-CopySubsetFromRas(const trx::TypedArray &                       positions,
+CopySubsetFromRas(const trx::TypedArray &                            positions,
                   const std::vector<TrxStreamlineData::OffsetType> & offsets,
                   TrxStreamlineData::SizeValueType                   nbVertices,
                   const std::vector<uint32_t> &                      selected,
                   std::vector<TScalar> &                             outPositions,
-                  std::vector<TrxStreamlineData::OffsetType> &        outOffsets)
+                  std::vector<TrxStreamlineData::OffsetType> &       outOffsets)
 {
   static_cast<void>(nbVertices);
   const auto matrix = positions.as_matrix<TScalar>();
@@ -1064,7 +1055,7 @@ TrxStreamlineData::SubsetStreamlinesLazy(const std::vector<uint32_t> & streamlin
 TrxStreamlineData::Pointer
 TrxStreamlineData::QueryAabb(const PointType & minCornerLps,
                              const PointType & maxCornerLps,
-                             bool buildCacheForResult) const
+                             bool              buildCacheForResult) const
 {
   return QueryAabb(minCornerLps, maxCornerLps, buildCacheForResult, 0, 42);
 }
@@ -1126,8 +1117,7 @@ TrxStreamlineData::QueryAabb(const PointType & minCornerLps,
         continue;
       }
       const auto & aabb = aabbs[i];
-      if (aabb[0] <= lpsMax[0] && aabb[3] >= lpsMin[0] &&
-          aabb[1] <= lpsMax[1] && aabb[4] >= lpsMin[1] &&
+      if (aabb[0] <= lpsMax[0] && aabb[3] >= lpsMin[0] && aabb[1] <= lpsMax[1] && aabb[4] >= lpsMin[1] &&
           aabb[2] <= lpsMax[2] && aabb[5] >= lpsMin[2])
       {
         selected.push_back(static_cast<uint32_t>(i));
@@ -1374,7 +1364,7 @@ TrxStreamlineData::ComputeGroupConnectivity(const std::string & dpsFieldName) co
     itkExceptionMacro("Connectivity computation requires a TRX backing handle.");
   }
 
-  const auto native = m_TrxHandle->ComputeGroupConnectivity(dpsFieldName);
+  const auto              native = m_TrxHandle->ComputeGroupConnectivity(dpsFieldName);
   GroupConnectivityResult out;
   out.groupNames = native.group_names;
   const size_t G = out.groupNames.size();
@@ -1426,8 +1416,7 @@ TrxStreamlineData::EnsurePositionsLoaded() const
     out.resize(nbVertices * 3);
     constexpr size_t kChunkBytes = 64 * 1024 * 1024; // 64 MiB
     m_TrxHandle->ForEachPositionsChunk(
-      kChunkBytes,
-      [&](trx::TrxScalarType /*dtype*/, const void * data, size_t pointOffset, size_t pointCount) {
+      kChunkBytes, [&](trx::TrxScalarType /*dtype*/, const void * data, size_t pointOffset, size_t pointCount) {
         const auto * src = static_cast<const Scalar *>(data);
         const size_t base = pointOffset * 3;
         const size_t n = pointCount * 3;

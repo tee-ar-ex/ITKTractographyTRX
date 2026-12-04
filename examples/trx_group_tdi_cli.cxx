@@ -69,7 +69,7 @@ std::vector<std::string>
 SplitCsv(const std::string & csv)
 {
   std::vector<std::string> out;
-  std::string current;
+  std::string              current;
   for (char ch : csv)
   {
     if (ch == ',')
@@ -107,7 +107,7 @@ std::vector<uint8_t>
 BuildGroupMask(const itk::TrxStreamlineData * data, const std::string & groupName, size_t nStreamlines)
 {
   std::vector<uint8_t> mask(nStreamlines, 0);
-  auto group = data->GetGroup(groupName);
+  auto                 group = data->GetGroup(groupName);
   if (!group)
   {
     return mask;
@@ -127,7 +127,7 @@ SelectStreamlines(const itk::TrxStreamlineData *   data,
                   const std::vector<std::string> & allOfGroups,
                   const std::vector<std::string> & anyOfGroups)
 {
-  const size_t nStreamlines = static_cast<size_t>(data->GetNumberOfStreamlines());
+  const size_t         nStreamlines = static_cast<size_t>(data->GetNumberOfStreamlines());
   std::vector<uint8_t> allMask(nStreamlines, allOfGroups.empty() ? 1 : 0);
   std::vector<uint8_t> anyMask(nStreamlines, anyOfGroups.empty() ? 1 : 0);
 
@@ -319,7 +319,7 @@ main(int argc, char * argv[])
     auto reader = itk::TrxFileReader::New();
     reader->SetFileName(inputPath);
     reader->Update();
-    auto data = reader->GetOutput();
+    auto       data = reader->GetOutput();
     const auto existingGroups = data->GetGroupNames();
     for (const auto & name : allOfGroups)
     {
@@ -348,7 +348,7 @@ main(int argc, char * argv[])
     auto selected = SelectStreamlines(data, allOfGroups, anyOfGroups);
     if (!noneOfGroups.empty())
     {
-      const size_t nStreamlines = static_cast<size_t>(data->GetNumberOfStreamlines());
+      const size_t         nStreamlines = static_cast<size_t>(data->GetNumberOfStreamlines());
       std::vector<uint8_t> excludeMask(nStreamlines, 0);
       for (const auto & name : noneOfGroups)
       {

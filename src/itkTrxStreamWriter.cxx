@@ -124,7 +124,7 @@ TrxStreamWriter::EnsureStream()
     }
     if (m_HasVoxelToRas || m_HasVoxelToLps)
     {
-      MatrixType ras = m_HasVoxelToRas ? m_VoxelToRasMatrix : ConvertVoxelToRasFromLps(m_VoxelToLpsMatrix);
+      MatrixType      ras = m_HasVoxelToRas ? m_VoxelToRasMatrix : ConvertVoxelToRasFromLps(m_VoxelToLpsMatrix);
       Eigen::Matrix4f affine;
       for (unsigned int row = 0; row < 4; ++row)
       {
@@ -169,7 +169,7 @@ TrxStreamWriter::ValidateDpsValues(const std::map<std::string, double> & dpsValu
 
 void
 TrxStreamWriter::ValidateDpvValues(const std::map<std::string, std::vector<double>> & dpvValues,
-                                   size_t                                            pointCount) const
+                                   size_t                                             pointCount) const
 {
   if (m_Dpv.empty())
   {
@@ -254,14 +254,14 @@ TrxStreamWriter::PushStreamline(const StreamlineType &                          
 
   for (const auto & kv : m_Dps)
   {
-    auto & field = m_Dps[kv.first];
+    auto &     field = m_Dps[kv.first];
     const auto it = dpsValues.find(kv.first);
     field.values.push_back(it->second);
   }
 
   for (const auto & kv : m_Dpv)
   {
-    auto & field = m_Dpv[kv.first];
+    auto &     field = m_Dpv[kv.first];
     const auto it = dpvValues.find(kv.first);
     field.values.insert(field.values.end(), it->second.begin(), it->second.end());
   }
@@ -276,10 +276,10 @@ TrxStreamWriter::PushStreamline(const StreamlineType &                          
 }
 
 void
-TrxStreamWriter::PushStreamline(const vnl_matrix<double> &                          points,
-                                const std::map<std::string, double> &               dpsValues,
-                                const std::map<std::string, std::vector<double>> &  dpvValues,
-                                const std::vector<std::string> &                    groupNames)
+TrxStreamWriter::PushStreamline(const vnl_matrix<double> &                         points,
+                                const std::map<std::string, double> &              dpsValues,
+                                const std::map<std::string, std::vector<double>> & dpvValues,
+                                const std::vector<std::string> &                   groupNames)
 {
   if (m_Finalized)
   {
@@ -295,14 +295,14 @@ TrxStreamWriter::PushStreamline(const vnl_matrix<double> &                      
 
   for (const auto & kv : m_Dps)
   {
-    auto & field = m_Dps[kv.first];
+    auto &     field = m_Dps[kv.first];
     const auto it = dpsValues.find(kv.first);
     field.values.push_back(it->second);
   }
 
   for (const auto & kv : m_Dpv)
   {
-    auto & field = m_Dpv[kv.first];
+    auto &     field = m_Dpv[kv.first];
     const auto it = dpvValues.find(kv.first);
     field.values.insert(field.values.end(), it->second.begin(), it->second.end());
   }
