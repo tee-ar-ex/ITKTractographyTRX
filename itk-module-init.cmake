@@ -1,5 +1,5 @@
 option(TractographyTRX_FETCH_TRX_CPP "Fetch trx-cpp if not found" ON)
-set(TRX_CPP_GIT_TAG "c04284092c3b73d9509995a49fefab90c93023b0" CACHE STRING "trx-cpp git tag")
+set(TRX_CPP_GIT_TAG "c8ed5c38f77a9ca69ae90edf0767bd710dc4a2db" CACHE STRING "trx-cpp git tag")
 
 find_package(trx-cpp QUIET)
 if(trx-cpp_FOUND)
