@@ -194,7 +194,7 @@ LpsToVoxelState
 BuildLpsToVoxelState(const ImageType * image)
 {
   LpsToVoxelState state;
-  const auto buffered = image->GetBufferedRegion();
+  const auto      buffered = image->GetBufferedRegion();
   state.bufferStart = buffered.GetIndex();
   state.bufferSize = buffered.GetSize();
   const auto & invDir = image->GetInverseDirection();
@@ -215,7 +215,7 @@ RasToVoxelState
 BuildRasToVoxelState(const ImageType * image)
 {
   RasToVoxelState state;
-  const auto buffered = image->GetBufferedRegion();
+  const auto      buffered = image->GetBufferedRegion();
   state.bufferStart = buffered.GetIndex();
   state.bufferSize = buffered.GetSize();
 
@@ -234,17 +234,20 @@ BuildRasToVoxelState(const ImageType * image)
 }
 
 bool
-PhysicalPointToIndexLikeParcellation(const LpsToVoxelState & state,
+PhysicalPointToIndexLikeParcellation(const LpsToVoxelState &      state,
                                      const ImageType::PointType & pointLps,
-                                     ImageType::IndexType & index)
+                                     ImageType::IndexType &       index)
 {
   using IndexValueType = ImageType::IndexType::IndexValueType;
   const double dx = pointLps[0] - state.origin[0];
   const double dy = pointLps[1] - state.origin[1];
   const double dz = pointLps[2] - state.origin[2];
-  const int i = static_cast<int>(itk::Math::RoundHalfIntegerUp<IndexValueType>(state.M[0] * dx + state.M[1] * dy + state.M[2] * dz));
-  const int j = static_cast<int>(itk::Math::RoundHalfIntegerUp<IndexValueType>(state.M[3] * dx + state.M[4] * dy + state.M[5] * dz));
-  const int k = static_cast<int>(itk::Math::RoundHalfIntegerUp<IndexValueType>(state.M[6] * dx + state.M[7] * dy + state.M[8] * dz));
+  const int    i = static_cast<int>(
+    itk::Math::RoundHalfIntegerUp<IndexValueType>(state.M[0] * dx + state.M[1] * dy + state.M[2] * dz));
+  const int j = static_cast<int>(
+    itk::Math::RoundHalfIntegerUp<IndexValueType>(state.M[3] * dx + state.M[4] * dy + state.M[5] * dz));
+  const int k = static_cast<int>(
+    itk::Math::RoundHalfIntegerUp<IndexValueType>(state.M[6] * dx + state.M[7] * dy + state.M[8] * dz));
   index[0] = i;
   index[1] = j;
   index[2] = k;
@@ -258,9 +261,9 @@ PhysicalPointToIndexLikeParcellation(const LpsToVoxelState & state,
 }
 
 bool
-RasPointToIndexLikeGroupTdi(const RasToVoxelState & state,
+RasPointToIndexLikeGroupTdi(const RasToVoxelState &       state,
                             const std::array<double, 3> & pointRas,
-                            ImageType::IndexType & index)
+                            ImageType::IndexType &        index)
 {
   using IndexValueType = ImageType::IndexType::IndexValueType;
   const double lx = -pointRas[0];
@@ -272,9 +275,9 @@ RasPointToIndexLikeGroupTdi(const RasToVoxelState & state,
   const double fi = state.LpsM[0] * dx + state.LpsM[1] * dy + state.LpsM[2] * dz;
   const double fj = state.LpsM[3] * dx + state.LpsM[4] * dy + state.LpsM[5] * dz;
   const double fk = state.LpsM[6] * dx + state.LpsM[7] * dy + state.LpsM[8] * dz;
-  const int i = static_cast<int>(itk::Math::RoundHalfIntegerUp<IndexValueType>(fi));
-  const int j = static_cast<int>(itk::Math::RoundHalfIntegerUp<IndexValueType>(fj));
-  const int k = static_cast<int>(itk::Math::RoundHalfIntegerUp<IndexValueType>(fk));
+  const int    i = static_cast<int>(itk::Math::RoundHalfIntegerUp<IndexValueType>(fi));
+  const int    j = static_cast<int>(itk::Math::RoundHalfIntegerUp<IndexValueType>(fj));
+  const int    k = static_cast<int>(itk::Math::RoundHalfIntegerUp<IndexValueType>(fk));
   index[0] = i;
   index[1] = j;
   index[2] = k;
@@ -350,14 +353,10 @@ RunPointToIndexParityAssertions()
   // Keep tilted-FOV parity points away from exact half-integer boundaries
   // to avoid fragile compiler-dependent ties after round-trip transforms.
   std::vector<ContinuousIndexType> cis = {
-    MakeContinuousIndex(-0.5001, 3.25, 4.75),
-    MakeContinuousIndex(-0.4999, 3.25, 4.75),
-    MakeContinuousIndex(2.5001, 5.5001, 7.5001),
-    MakeContinuousIndex(6.2, 8.8, 1.1),
-    MakeContinuousIndex(16.49, 18.49, 22.49),
-    MakeContinuousIndex(16.499, 18.499, 22.499),
-    MakeContinuousIndex(-1.49, 4.2, 6.9),
-    MakeContinuousIndex(7.5001, -0.5001, 10.5001)
+    MakeContinuousIndex(-0.5001, 3.25, 4.75),    MakeContinuousIndex(-0.4999, 3.25, 4.75),
+    MakeContinuousIndex(2.5001, 5.5001, 7.5001), MakeContinuousIndex(6.2, 8.8, 1.1),
+    MakeContinuousIndex(16.49, 18.49, 22.49),    MakeContinuousIndex(16.499, 18.499, 22.499),
+    MakeContinuousIndex(-1.49, 4.2, 6.9),        MakeContinuousIndex(7.5001, -0.5001, 10.5001)
   };
 
   for (const auto & ci : cis)
@@ -366,11 +365,11 @@ RunPointToIndexParityAssertions()
     image->TransformContinuousIndexToPhysicalPoint(ci, pLps);
 
     ImageType::IndexType itkIndex;
-    const bool itkInside = image->TransformPhysicalPointToIndex(pLps, itkIndex);
+    const bool           itkInside = image->TransformPhysicalPointToIndex(pLps, itkIndex);
 
     ImageType::IndexType parIndex;
-    const bool parInside = PhysicalPointToIndexLikeParcellation(lpsState, pLps, parIndex);
-    const bool itkInBuffered = itkInside && image->GetBufferedRegion().IsInside(itkIndex);
+    const bool           parInside = PhysicalPointToIndexLikeParcellation(lpsState, pLps, parIndex);
+    const bool           itkInBuffered = itkInside && image->GetBufferedRegion().IsInside(itkIndex);
     if (itkInBuffered != parInside || (itkInBuffered && parIndex != itkIndex))
     {
       std::cerr << "FAIL: parcellation-style mapping mismatch for CI=(" << ci[0] << ", " << ci[1] << ", " << ci[2]
@@ -379,8 +378,8 @@ RunPointToIndexParityAssertions()
     }
 
     std::array<double, 3> pRas = { -pLps[0], -pLps[1], pLps[2] };
-    ImageType::IndexType rasIndex;
-    const bool rasInside = RasPointToIndexLikeGroupTdi(rasState, pRas, rasIndex);
+    ImageType::IndexType  rasIndex;
+    const bool            rasInside = RasPointToIndexLikeGroupTdi(rasState, pRas, rasIndex);
     if (itkInBuffered != rasInside || (itkInBuffered && rasIndex != itkIndex))
     {
       std::cerr << "FAIL: RAS-style mapping mismatch for CI=(" << ci[0] << ", " << ci[1] << ", " << ci[2] << ").\n";
@@ -390,7 +389,7 @@ RunPointToIndexParityAssertions()
 
   // Separate tie-boundary check on axis-aligned geometry where -0.5 maps
   // exactly and deterministically to validate ITK half-up behavior.
-  auto axisImage = ImageType::New();
+  auto                 axisImage = ImageType::New();
   ImageType::IndexType axisStart;
   axisStart.Fill(0);
   ImageType::SizeType axisSize;
@@ -409,12 +408,10 @@ RunPointToIndexParityAssertions()
   const auto axisLpsState = BuildLpsToVoxelState(axisImage);
   const auto axisRasState = BuildRasToVoxelState(axisImage);
 
-  std::vector<ContinuousIndexType> tieCis = {
-    MakeContinuousIndex(-0.5, 3.25, 4.75),
-    MakeContinuousIndex(-0.5000001, 3.25, 4.75),
-    MakeContinuousIndex(-0.4999999, 3.25, 4.75),
-    MakeContinuousIndex(7.5, 8.5, 9.5)
-  };
+  std::vector<ContinuousIndexType> tieCis = { MakeContinuousIndex(-0.5, 3.25, 4.75),
+                                              MakeContinuousIndex(-0.5000001, 3.25, 4.75),
+                                              MakeContinuousIndex(-0.4999999, 3.25, 4.75),
+                                              MakeContinuousIndex(7.5, 8.5, 9.5) };
 
   for (const auto & ci : tieCis)
   {
@@ -422,10 +419,10 @@ RunPointToIndexParityAssertions()
     axisImage->TransformContinuousIndexToPhysicalPoint(ci, pLps);
 
     const ImageType::IndexType itkIndex = axisImage->TransformPhysicalPointToIndex(pLps);
-    const bool itkInBuffered = axisImage->GetBufferedRegion().IsInside(itkIndex);
+    const bool                 itkInBuffered = axisImage->GetBufferedRegion().IsInside(itkIndex);
 
     ImageType::IndexType parIndex;
-    const bool parInside = PhysicalPointToIndexLikeParcellation(axisLpsState, pLps, parIndex);
+    const bool           parInside = PhysicalPointToIndexLikeParcellation(axisLpsState, pLps, parIndex);
     if (itkInBuffered != parInside || (itkInBuffered && parIndex != itkIndex))
     {
       std::cerr << "FAIL: axis parcellation-style mismatch for CI=(" << ci[0] << ", " << ci[1] << ", " << ci[2]
@@ -434,8 +431,8 @@ RunPointToIndexParityAssertions()
     }
 
     std::array<double, 3> pRas = { -pLps[0], -pLps[1], pLps[2] };
-    ImageType::IndexType rasIndex;
-    const bool rasInside = RasPointToIndexLikeGroupTdi(axisRasState, pRas, rasIndex);
+    ImageType::IndexType  rasIndex;
+    const bool            rasInside = RasPointToIndexLikeGroupTdi(axisRasState, pRas, rasIndex);
     if (itkInBuffered != rasInside || (itkInBuffered && rasIndex != itkIndex))
     {
       std::cerr << "FAIL: axis RAS-style mismatch for CI=(" << ci[0] << ", " << ci[1] << ", " << ci[2] << ").\n";
@@ -464,7 +461,7 @@ RunSumAssertions(const std::string & trxPath, const std::string & referencePath)
     return false;
   }
 
-  const auto size = out->GetLargestPossibleRegion().GetSize();
+  const auto   size = out->GetLargestPossibleRegion().GetSize();
   const size_t nx = size[0];
   const size_t ny = size[1];
   const size_t nz = size[2];
@@ -520,7 +517,7 @@ RunMeanAssertions(const std::string & trxPath, const std::string & referencePath
     return false;
   }
 
-  const auto size = out->GetLargestPossibleRegion().GetSize();
+  const auto   size = out->GetLargestPossibleRegion().GetSize();
   const size_t nx = size[0];
   const size_t ny = size[1];
   const auto * buffer = out->GetBufferPointer();
@@ -579,13 +576,13 @@ RunSelectedIdsAssertions(const std::string & trxPath, const std::string & refere
     return false;
   }
 
-  const auto size = out->GetLargestPossibleRegion().GetSize();
-  const size_t nx = size[0];
-  const size_t ny = size[1];
-  const auto * buffer = out->GetBufferPointer();
+  const auto      size = out->GetLargestPossibleRegion().GetSize();
+  const size_t    nx = size[0];
+  const size_t    ny = size[1];
+  const auto *    buffer = out->GetBufferPointer();
   constexpr float tol = 1e-6f;
-  const float v333 = buffer[Flatten(3, 3, 3, nx, ny)];
-  const float v444 = buffer[Flatten(4, 4, 4, nx, ny)];
+  const float     v333 = buffer[Flatten(3, 3, 3, nx, ny)];
+  const float     v444 = buffer[Flatten(4, 4, 4, nx, ny)];
   if (std::abs(v333 - 2.0f) > tol || std::abs(v444 - 1.0f) > tol)
   {
     std::cerr << "FAIL: selected-id path mismatch. v333=" << v333 << " v444=" << v444 << '\n';
@@ -613,13 +610,13 @@ RunSelectedIdsGroupIntersectionAssertions(const std::string & trxPath, const std
     return false;
   }
 
-  const auto size = out->GetLargestPossibleRegion().GetSize();
-  const size_t nx = size[0];
-  const size_t ny = size[1];
-  const auto * buffer = out->GetBufferPointer();
+  const auto      size = out->GetLargestPossibleRegion().GetSize();
+  const size_t    nx = size[0];
+  const size_t    ny = size[1];
+  const auto *    buffer = out->GetBufferPointer();
   constexpr float tol = 1e-6f;
-  const float v333 = buffer[Flatten(3, 3, 3, nx, ny)];
-  const float v444 = buffer[Flatten(4, 4, 4, nx, ny)];
+  const float     v333 = buffer[Flatten(3, 3, 3, nx, ny)];
+  const float     v444 = buffer[Flatten(4, 4, 4, nx, ny)];
   if (std::abs(v333 - 1.0f) > tol || std::abs(v444 - 1.0f) > tol)
   {
     std::cerr << "FAIL: selected/group intersection mismatch. v333=" << v333 << " v444=" << v444 << '\n';
@@ -642,7 +639,7 @@ RunEmptySelectedIdsAssertions(const std::string & trxPath, const std::string & r
     std::cerr << "FAIL: null output for empty selected-id path.\n";
     return false;
   }
-  const auto size = out->GetLargestPossibleRegion().GetSize();
+  const auto   size = out->GetLargestPossibleRegion().GetSize();
   const size_t nx = size[0];
   const size_t ny = size[1];
   const size_t nz = size[2];

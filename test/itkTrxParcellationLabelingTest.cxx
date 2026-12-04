@@ -210,7 +210,7 @@ WriteSyntheticTrx(const std::string & trxPath)
   // Streamline 2 — both regions.
   {
     StreamlineType sl;
-    sl.push_back(PointType{ { 3.0, 3.0, 3.0 } });  // region A
+    sl.push_back(PointType{ { 3.0, 3.0, 3.0 } }); // region A
     sl.push_back(PointType{ { 9.0, 9.0, 9.0 } });
     sl.push_back(PointType{ { 13.0, 13.0, 13.0 } }); // region B
     writer->PushStreamline(sl, { { "weight", 0.3 } }, {}, {});
@@ -299,10 +299,10 @@ CheckGroups(const std::string & trxPath)
   }
   else
   {
-    const auto weights = data->GetDpsField("weight");
+    const auto      weights = data->GetDpsField("weight");
     constexpr float tol = 1e-4f;
-    if (weights.size() != 3 || std::abs(weights[0] - 0.1f) > tol ||
-        std::abs(weights[1] - 0.2f) > tol || std::abs(weights[2] - 0.3f) > tol)
+    if (weights.size() != 3 || std::abs(weights[0] - 0.1f) > tol || std::abs(weights[1] - 0.2f) > tol ||
+        std::abs(weights[2] - 0.3f) > tol)
     {
       std::cerr << "FAIL: DPS 'weight' values are incorrect.\n";
       ok = false;
@@ -325,8 +325,8 @@ WriteLabelFileEdgeCases(const std::string & txtPath)
     return false;
   out << "# comment line\n";
   out << "\n";
-  out << "   \n";             // whitespace-only line
-  out << "1\tRegion_A\r\n";  // Windows CR+LF
+  out << "   \n";           // whitespace-only line
+  out << "1\tRegion_A\r\n"; // Windows CR+LF
   out << "2\tRegion_B\n";
   return true;
 }
@@ -432,12 +432,12 @@ WriteSyntheticTrxWithDpv(const std::string & trxPath)
 
 /** Verify that Update() throws when required inputs are missing. */
 bool
-TestErrorPaths(const std::string &                      niftiPath,
-               const std::string &                      labelPath,
-               const std::string &                      outDir,
-               itk::TrxStreamlineData::ConstPointer     inputData)
+TestErrorPaths(const std::string &                  niftiPath,
+               const std::string &                  labelPath,
+               const std::string &                  outDir,
+               itk::TrxStreamlineData::ConstPointer inputData)
 {
-  bool ok = true;
+  bool                                          ok = true;
   itk::TrxParcellationLabeler::ParcellationSpec spec;
   spec.niftiPath = niftiPath;
   spec.labelFilePath = labelPath;
@@ -826,7 +826,7 @@ TestMultipleAtlases(const std::string &                  niftiPath,
   auto rd = itk::TrxFileReader::New();
   rd->SetFileName(outputTrx);
   rd->Update();
-  auto d = rd->GetOutput();
+  auto       d = rd->GetOutput();
   const auto names = d->GetGroupNames();
 
   bool ok = true;
@@ -990,9 +990,7 @@ TestLabelFileEdgeCases(const std::string &                  niftiPath,
 
 /** Verify that a DPV field is preserved through the full-rewrite path (no InputFileName). */
 bool
-TestDpvPassthrough(const std::string & niftiPath,
-                   const std::string & labelPath,
-                   const std::string & outDir)
+TestDpvPassthrough(const std::string & niftiPath, const std::string & labelPath, const std::string & outDir)
 {
   const std::string dpvTrx = outDir + "/dpv_in.trx";
   const std::string outputTrx = outDir + "/dpv_out.trx";
@@ -1041,7 +1039,7 @@ TestDpvPassthrough(const std::string & niftiPath,
   rd->Update();
   auto d = rd->GetOutput();
 
-  bool ok = true;
+  bool       ok = true;
   const auto dpsNames = d->GetDpsFieldNames();
   if (std::find(dpsNames.begin(), dpsNames.end(), "weight") == dpsNames.end())
   {
@@ -1061,9 +1059,7 @@ TestDpvPassthrough(const std::string & niftiPath,
 
 /** Verify that a streamline entirely outside all labeled regions ends up in no group. */
 bool
-TestNoMatchingRegion(const std::string & niftiPath,
-                     const std::string & labelPath,
-                     const std::string & outDir)
+TestNoMatchingRegion(const std::string & niftiPath, const std::string & labelPath, const std::string & outDir)
 {
   using PointType = itk::TrxStreamWriter::PointType;
   using StreamlineType = itk::TrxStreamWriter::StreamlineType;

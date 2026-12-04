@@ -15,7 +15,7 @@
  *  limitations under the License.
  *
  *=========================================================================*/
-#include "itkTrxFileReader.h" 
+#include "itkTrxFileReader.h"
 #include "itkTrxStreamWriter.h"
 #include "itkTranslationTransform.h"
 
@@ -84,7 +84,7 @@ CollectPoints(const itk::TrxStreamlineData::StreamlinePointRange & range)
 }
 
 size_t
-ComputeAabbIntersectionCount(const itk::TrxStreamlineData *           data,
+ComputeAabbIntersectionCount(const itk::TrxStreamlineData *            data,
                              const itk::TrxStreamlineData::PointType & minCorner,
                              const itk::TrxStreamlineData::PointType & maxCorner)
 {
@@ -93,17 +93,14 @@ ComputeAabbIntersectionCount(const itk::TrxStreamlineData *           data,
     return 0;
   }
 
-  const auto nbStreamlines = data->GetNumberOfStreamlines();
-  const auto nbVertices = data->GetNumberOfVertices();
+  const auto   nbStreamlines = data->GetNumberOfStreamlines();
+  const auto   nbVertices = data->GetNumberOfVertices();
   const auto & offsets = data->GetOffsets();
-  std::cerr << "[CAI] n_streamlines=" << nbStreamlines
-            << " n_vertices=" << nbVertices
-            << " offsets.size=" << offsets.size()
-            << " has_handle=" << data->HasTrxHandle();
+  std::cerr << "[CAI] n_streamlines=" << nbStreamlines << " n_vertices=" << nbVertices
+            << " offsets.size=" << offsets.size() << " has_handle=" << data->HasTrxHandle();
   if (!offsets.empty())
   {
-    std::cerr << " offsets.front=" << offsets.front()
-              << " offsets.back=" << offsets.back();
+    std::cerr << " offsets.front=" << offsets.front() << " offsets.back=" << offsets.back();
   }
   std::cerr << std::endl;
   if (!offsets.empty() && offsets.back() > static_cast<itk::TrxStreamlineData::OffsetType>(nbVertices))
@@ -135,15 +132,13 @@ ComputeAabbIntersectionCount(const itk::TrxStreamlineData *           data,
   for (size_t i = 0; i < count; ++i)
   {
     const uint64_t start = static_cast<uint64_t>(offsets[i]);
-    const uint64_t end = (i + 1 < offsets.size()) ? offsets[i + 1]
-                                                  : static_cast<uint64_t>(data->GetNumberOfVertices());
+    const uint64_t end = (i + 1 < offsets.size()) ? offsets[i + 1] : static_cast<uint64_t>(data->GetNumberOfVertices());
     if (end <= start)
     {
       continue;
     }
     const auto & aabb = aabbs[i];
-    if (aabb[0] <= lpsMax[0] && aabb[3] >= lpsMin[0] &&
-        aabb[1] <= lpsMax[1] && aabb[4] >= lpsMin[1] &&
+    if (aabb[0] <= lpsMax[0] && aabb[3] >= lpsMin[0] && aabb[1] <= lpsMax[1] && aabb[4] >= lpsMin[1] &&
         aabb[2] <= lpsMax[2] && aabb[5] >= lpsMin[2])
     {
       ++expectedCount;
@@ -153,13 +148,13 @@ ComputeAabbIntersectionCount(const itk::TrxStreamlineData *           data,
 }
 
 bool
-WriteAndRead(const std::string &                                     outputPath,
+WriteAndRead(const std::string &                                       outputPath,
              const std::vector<itk::TrxStreamWriter::StreamlineType> & streamlines,
-             const itk::TrxStreamWriter::MatrixType &                ras,
-             const itk::TrxStreamWriter::DimensionsType &            dims,
-             bool                                                   useCompression,
-             bool                                                   expectDirectory,
-             itk::TrxStreamlineData::Pointer &                       output)
+             const itk::TrxStreamWriter::MatrixType &                  ras,
+             const itk::TrxStreamWriter::DimensionsType &              dims,
+             bool                                                      useCompression,
+             bool                                                      expectDirectory,
+             itk::TrxStreamlineData::Pointer &                         output)
 {
   CleanupPath(outputPath);
   auto writer = itk::TrxStreamWriter::New();
@@ -324,7 +319,7 @@ TestDpvFields(const std::string & basePath)
     return false;
   }
 
-  auto sig = data->GetDpvField("signal");
+  auto         sig = data->GetDpvField("signal");
   const size_t expectedLen = sig0.size() + sig1.size();
   if (sig.size() != expectedLen)
   {
@@ -406,8 +401,8 @@ TestBasicRoundTrip(const std::string & basePath)
   const auto nbStreamlines = output->GetNumberOfStreamlines();
   if (nbVertices != 5 || nbStreamlines != 2)
   {
-    std::cerr << "Unexpected vertex or streamline count. vertices=" << nbVertices
-              << " streamlines=" << nbStreamlines << std::endl;
+    std::cerr << "Unexpected vertex or streamline count. vertices=" << nbVertices << " streamlines=" << nbStreamlines
+              << std::endl;
     return false;
   }
   const auto & offsets = output->GetOffsets();
@@ -518,9 +513,9 @@ TestSubsetAndQuery(const std::string & basePath)
   }
 
   const auto subsetPoints = CollectPoints(subset->GetStreamlineRange(0));
-  if (subsetPoints.size() != 2 ||
-      subsetPoints[0][0] != p2[0] || subsetPoints[0][1] != p2[1] || subsetPoints[0][2] != p2[2] ||
-      subsetPoints[1][0] != p3[0] || subsetPoints[1][1] != p3[1] || subsetPoints[1][2] != p3[2])
+  if (subsetPoints.size() != 2 || subsetPoints[0][0] != p2[0] || subsetPoints[0][1] != p2[1] ||
+      subsetPoints[0][2] != p2[2] || subsetPoints[1][0] != p3[0] || subsetPoints[1][1] != p3[1] ||
+      subsetPoints[1][2] != p3[2])
   {
     std::cerr << "Subset points mismatch." << std::endl;
     return false;
@@ -631,8 +626,8 @@ TestSimulatedStreamWriter(const std::string & basePath)
   writer->RegisterDpvField("scalar", "float32");
   writer->SetPositionsBufferMaxBytes(16 * 1024);
 
-  std::mt19937 rng(1337);
-  std::uniform_int_distribution<int> lengthDist(10, 200);
+  std::mt19937                           rng(1337);
+  std::uniform_int_distribution<int>     lengthDist(10, 200);
   std::uniform_real_distribution<double> valueDist(0.0, 1.0);
 
   size_t totalVertices = 0;
@@ -656,8 +651,8 @@ TestSimulatedStreamWriter(const std::string & basePath)
       dpv.push_back(valueDist(rng));
     }
 
-    const double shape = valueDist(rng);
-    const size_t groupId = i / (kStreamlineCount / kGroups);
+    const double      shape = valueDist(rng);
+    const size_t      groupId = i / (kStreamlineCount / kGroups);
     const std::string groupName = std::string("Group") + std::to_string(groupId);
     writer->PushStreamline(points, { { "shape", shape } }, { { "scalar", dpv } }, { groupName });
   }
@@ -747,13 +742,11 @@ TestAabbQueryManyStreamlines(const std::string & basePath)
   {
     const auto & offsets = output->GetOffsets();
     std::cerr << "[AabbMany] streamlines=" << output->GetNumberOfStreamlines()
-              << " vertices=" << output->GetNumberOfVertices()
-              << " offsets.size=" << offsets.size()
+              << " vertices=" << output->GetNumberOfVertices() << " offsets.size=" << offsets.size()
               << " has_handle=" << output->HasTrxHandle();
     if (!offsets.empty())
     {
-      std::cerr << " offsets.front=" << offsets.front()
-                << " offsets.back=" << offsets.back();
+      std::cerr << " offsets.front=" << offsets.front() << " offsets.back=" << offsets.back();
     }
     std::cerr << std::endl;
   }
@@ -797,18 +790,17 @@ TestAabbQueryManyStreamlines(const std::string & basePath)
   rasMax[1] = std::max(rasMinInput[1], rasMaxInput[1]);
   rasMax[2] = std::max(rasMinInput[2], rasMaxInput[2]);
 
-  const auto subsetStreamlines = subset->GetNumberOfStreamlines();
-  const size_t diff = subsetStreamlines > expectedCount ? subsetStreamlines - expectedCount
-                                                        : expectedCount - subsetStreamlines;
+  const auto   subsetStreamlines = subset->GetNumberOfStreamlines();
+  const size_t diff =
+    subsetStreamlines > expectedCount ? subsetStreamlines - expectedCount : expectedCount - subsetStreamlines;
   if (diff > 1)
   {
-    std::cerr << "Unexpected AABB query count. got=" << subsetStreamlines
-              << " expected=" << expectedCount << std::endl;
+    std::cerr << "Unexpected AABB query count. got=" << subsetStreamlines << " expected=" << expectedCount << std::endl;
     return false;
   }
 
   const size_t cap = 10;
-  auto capped = output->QueryAabb(minCorner, maxCorner, false, cap, 123);
+  auto         capped = output->QueryAabb(minCorner, maxCorner, false, cap, 123);
   if (!capped)
   {
     std::cerr << "Capped QueryAabb returned null output." << std::endl;
@@ -818,8 +810,7 @@ TestAabbQueryManyStreamlines(const std::string & basePath)
   const size_t expectedCapped = std::min(expectedCount, cap);
   if (cappedCount != expectedCapped)
   {
-    std::cerr << "Capped AABB query count mismatch. got=" << cappedCount
-              << " expected=" << expectedCapped << std::endl;
+    std::cerr << "Capped AABB query count mismatch. got=" << cappedCount << " expected=" << expectedCapped << std::endl;
     return false;
   }
 
@@ -885,19 +876,17 @@ TestAabbQueryWithTransforms(const std::string & basePath)
   {
     const auto & offsets = original->GetOffsets();
     std::cerr << "[XfTest] pre-query state streamlines=" << original->GetNumberOfStreamlines()
-              << " vertices=" << original->GetNumberOfVertices()
-              << " offsets.size=" << offsets.size()
+              << " vertices=" << original->GetNumberOfVertices() << " offsets.size=" << offsets.size()
               << " has_handle=" << original->HasTrxHandle();
     if (!offsets.empty())
     {
-      std::cerr << " offsets.front=" << offsets.front()
-                << " offsets.back=" << offsets.back();
+      std::cerr << " offsets.front=" << offsets.front() << " offsets.back=" << offsets.back();
     }
     std::cerr << std::endl;
   }
   const size_t expectedBefore = ComputeAabbIntersectionCount(original, minCorner, maxCorner);
   std::cerr << "[XfTest] expectedBefore=" << expectedBefore << " calling QueryAabb" << std::endl;
-  const auto   subsetBefore = original->QueryAabb(minCorner, maxCorner);
+  const auto subsetBefore = original->QueryAabb(minCorner, maxCorner);
   std::cerr << "[XfTest] QueryAabb returned" << std::endl;
   if (!subsetBefore || subsetBefore->GetNumberOfStreamlines() != expectedBefore)
   {
@@ -906,7 +895,7 @@ TestAabbQueryWithTransforms(const std::string & basePath)
   }
 
   using TransformType = itk::TranslationTransform<double, 3>;
-  auto transform = TransformType::New();
+  auto                            transform = TransformType::New();
   TransformType::OutputVectorType translation;
   translation[0] = 2.0;
   translation[1] = -1.0;
@@ -947,18 +936,22 @@ TestAabbQueryWithTransforms(const std::string & basePath)
   std::cerr << "[XfTest] Streaming " << totalStreamlines << " streamlines" << std::endl;
   for (size_t i = 0; i < totalStreamlines; ++i)
   {
-    if (i == 0) std::cerr << "[XfTest] loop i=0 GetStreamlineRange" << std::endl;
+    if (i == 0)
+      std::cerr << "[XfTest] loop i=0 GetStreamlineRange" << std::endl;
     itk::TrxStreamWriter::StreamlineType points;
     const auto range = originalForStream->GetStreamlineRange(static_cast<DataType::SizeValueType>(i));
-    if (i == 0) std::cerr << "[XfTest] loop i=0 iterating range" << std::endl;
+    if (i == 0)
+      std::cerr << "[XfTest] loop i=0 iterating range" << std::endl;
     for (const auto & point : range)
     {
       const auto transformed = transform->TransformPoint(point);
       points.push_back(transformed);
     }
-    if (i == 0) std::cerr << "[XfTest] loop i=0 PushStreamline" << std::endl;
+    if (i == 0)
+      std::cerr << "[XfTest] loop i=0 PushStreamline" << std::endl;
     writer2->PushStreamline(points);
-    if (i == 0) std::cerr << "[XfTest] loop i=0 done" << std::endl;
+    if (i == 0)
+      std::cerr << "[XfTest] loop i=0 done" << std::endl;
   }
   std::cerr << "[XfTest] writer2->Finalize()" << std::endl;
   writer2->Finalize();
@@ -977,7 +970,7 @@ TestAabbQueryWithTransforms(const std::string & basePath)
   std::cerr << "[XfTest] ComputeAabbIntersectionCount on transformedData" << std::endl;
   const size_t expectedStreamed = ComputeAabbIntersectionCount(transformedData, minCorner, maxCorner);
   std::cerr << "[XfTest] QueryAabb on transformedData" << std::endl;
-  const auto   subsetStreamed = transformedData->QueryAabb(minCorner, maxCorner);
+  const auto subsetStreamed = transformedData->QueryAabb(minCorner, maxCorner);
   if (!subsetStreamed || subsetStreamed->GetNumberOfStreamlines() != expectedStreamed)
   {
     std::cerr << "Unexpected AABB count after streamed transform." << std::endl;

@@ -55,8 +55,7 @@ PrintUsage(const char * exe)
                " [--num-streamlines <N> --selection-method first|random]"
                " [--seed <uint32>]\n\n"
             << "Examples:\n"
-            << "  " << exe
-            << " --input in.trx --output out.trx --group CST_left --group CST_right\n"
+            << "  " << exe << " --input in.trx --output out.trx --group CST_left --group CST_right\n"
             << "  " << exe
             << " --input in.trx --output out.trx"
                " --num-streamlines <N>"
@@ -277,7 +276,7 @@ main(int argc, char * argv[])
       return EXIT_FAILURE;
     }
 
-    const auto totalStreamlines = static_cast<size_t>(data->GetNumberOfStreamlines());
+    const auto            totalStreamlines = static_cast<size_t>(data->GetNumberOfStreamlines());
     std::vector<uint32_t> selectedIds(totalStreamlines);
     std::iota(selectedIds.begin(), selectedIds.end(), 0u);
 

@@ -94,10 +94,10 @@ public:
 
   struct StreamlineView
   {
-    const void *        xyz{ nullptr };
-    SizeValueType       pointCount{ 0 };
-    CoordinateType      coordinateType{ CoordinateType::Float32 };
-    CoordinateSystem    coordinateSystem{ CoordinateSystem::LPS };
+    const void *     xyz{ nullptr };
+    SizeValueType    pointCount{ 0 };
+    CoordinateType   coordinateType{ CoordinateType::Float32 };
+    CoordinateSystem coordinateSystem{ CoordinateSystem::LPS };
   };
 
   class TractographyTRX_EXPORT StreamlinePointRange
@@ -229,9 +229,7 @@ public:
   SubsetStreamlinesLazy(const std::vector<uint32_t> & streamlineIds, bool buildCacheForResult = false) const;
 
   Pointer
-  QueryAabb(const PointType & minCornerLps,
-            const PointType & maxCornerLps,
-            bool              buildCacheForResult = false) const;
+  QueryAabb(const PointType & minCornerLps, const PointType & maxCornerLps, bool buildCacheForResult = false) const;
 
   Pointer
   QueryAabb(const PointType & minCornerLps,
@@ -292,23 +290,23 @@ public:
 
   template <typename TTransform>
   void
-  TransformToWriterChunked(const TTransform * transform,
+  TransformToWriterChunked(const TTransform *      transform,
                            class TrxStreamWriter * writer,
-                           SizeValueType reservePoints = 0) const;
+                           SizeValueType           reservePoints = 0) const;
 
   template <typename TTransform>
   void
-  TransformToWriterChunkedReuseBuffer(const TTransform * transform,
+  TransformToWriterChunkedReuseBuffer(const TTransform *      transform,
                                       class TrxStreamWriter * writer,
-                                      StreamlineType & buffer,
-                                      SizeValueType reservePoints = 0) const;
+                                      StreamlineType &        buffer,
+                                      SizeValueType           reservePoints = 0) const;
 
   /** Transform points into a reusable N-by-3 vnl matrix buffer and stream to writer. */
   template <typename TTransform>
   void
-  TransformToWriterChunkedReuseVnlBuffer(const TTransform * transform,
+  TransformToWriterChunkedReuseVnlBuffer(const TTransform *      transform,
                                          class TrxStreamWriter * writer,
-                                         vnl_matrix<double> & buffer) const;
+                                         vnl_matrix<double> &    buffer) const;
 
   /** Copy internal TRX state without deep copying buffers. */
   void
@@ -426,14 +424,14 @@ private:
   PointType
   GetPointLpsAtIndex(SizeValueType index) const;
 
-  mutable PositionStorageType m_Positions;
-  std::vector<OffsetType> m_Offsets;
-  SizeValueType           m_NumberOfVertices{ 0 };
-  CoordinateType          m_FileCoordinateType{ CoordinateType::Float32 };
+  mutable PositionStorageType    m_Positions;
+  std::vector<OffsetType>        m_Offsets;
+  SizeValueType                  m_NumberOfVertices{ 0 };
+  CoordinateType                 m_FileCoordinateType{ CoordinateType::Float32 };
   std::shared_ptr<TrxHandleBase> m_TrxHandle;
-  mutable bool            m_PositionsLoaded{ true };
-  mutable std::vector<AabbType> m_AabbCache;
-  mutable bool                  m_AabbCacheValid{ false };
+  mutable bool                   m_PositionsLoaded{ true };
+  mutable std::vector<AabbType>  m_AabbCache;
+  mutable bool                   m_AabbCacheValid{ false };
 
   MatrixType       m_VoxelToRasMatrix{};
   MatrixType       m_VoxelToLpsMatrix{};

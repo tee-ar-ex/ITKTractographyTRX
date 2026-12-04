@@ -268,7 +268,7 @@ TestVnlMatrixWriter(const std::string & basePath)
   }
 
   // Verify that the points round-tripped correctly (LPS->RAS->LPS).
-  const auto range = data->GetStreamlineRange(0);
+  const auto                         range = data->GetStreamlineRange(0);
   std::vector<itk::Point<double, 3>> pts;
   for (const auto & p : range)
     pts.push_back(p);
@@ -295,7 +295,7 @@ TestVnlMatrixWriter(const std::string & basePath)
   // Also exercise the "bad matrix" error path (wrong column count).
   {
     vnl_matrix<double> bad(2, 2);
-    bool threw = false;
+    bool               threw = false;
     try
     {
       writer->PushStreamline(bad);
@@ -359,7 +359,7 @@ TestTransformVnlBuffer(const std::string & basePath)
   }
 
   using TransformType = itk::TranslationTransform<double, 3>;
-  auto transform = TransformType::New();
+  auto                            transform = TransformType::New();
   TransformType::OutputVectorType offset;
   offset[0] = 0.0;
   offset[1] = 0.0;
@@ -490,9 +490,8 @@ TestWriterErrorPaths(const std::string & basePath)
     auto w = itk::TrxStreamWriter::New();
     w->SetVoxelToRasMatrix(MakeIdentityRas());
     w->SetDimensions(MakeDims());
-    if (!Expect("DPS values without registration", [&] {
-          w->PushStreamline(MakeSL(0, 2), { { "weight", 1.0 } }, {}, {});
-        }))
+    if (!Expect("DPS values without registration",
+                [&] { w->PushStreamline(MakeSL(0, 2), { { "weight", 1.0 } }, {}, {}); }))
       return false;
   }
 
@@ -502,9 +501,7 @@ TestWriterErrorPaths(const std::string & basePath)
     w->SetVoxelToRasMatrix(MakeIdentityRas());
     w->SetDimensions(MakeDims());
     w->RegisterDpsField("FA", "float32");
-    if (!Expect("DPS missing value (size mismatch)", [&] {
-          w->PushStreamline(MakeSL(0, 2), {}, {}, {});
-        }))
+    if (!Expect("DPS missing value (size mismatch)", [&] { w->PushStreamline(MakeSL(0, 2), {}, {}, {}); }))
       return false;
   }
 
@@ -514,9 +511,7 @@ TestWriterErrorPaths(const std::string & basePath)
     w->SetVoxelToRasMatrix(MakeIdentityRas());
     w->SetDimensions(MakeDims());
     w->RegisterDpsField("FA", "float32");
-    if (!Expect("DPS wrong key", [&] {
-          w->PushStreamline(MakeSL(0, 2), { { "weight", 1.0 } }, {}, {});
-        }))
+    if (!Expect("DPS wrong key", [&] { w->PushStreamline(MakeSL(0, 2), { { "weight", 1.0 } }, {}, {}); }))
       return false;
   }
 
@@ -525,9 +520,8 @@ TestWriterErrorPaths(const std::string & basePath)
     auto w = itk::TrxStreamWriter::New();
     w->SetVoxelToRasMatrix(MakeIdentityRas());
     w->SetDimensions(MakeDims());
-    if (!Expect("DPV values without registration", [&] {
-          w->PushStreamline(MakeSL(0, 2), {}, { { "sig", { 0.1, 0.2 } } }, {});
-        }))
+    if (!Expect("DPV values without registration",
+                [&] { w->PushStreamline(MakeSL(0, 2), {}, { { "sig", { 0.1, 0.2 } } }, {}); }))
       return false;
   }
 
@@ -780,7 +774,7 @@ TestStreamlineDataMethods(const std::string & basePath)
   // GetStreamline() — compare against GetStreamlineRange().
   for (itk::SizeValueType i = 0; i < data->GetNumberOfStreamlines(); ++i)
   {
-    const auto vec = data->GetStreamline(i);
+    const auto                         vec = data->GetStreamline(i);
     std::vector<itk::Point<double, 3>> rangeVec;
     for (const auto & p : data->GetStreamlineRange(i))
       rangeVec.push_back(p);
@@ -806,7 +800,7 @@ TestStreamlineDataMethods(const std::string & basePath)
   // GetStreamlineView() — verify pointCount.
   {
     itk::TrxStreamlineData::StreamlineView view;
-    const bool ok = data->GetStreamlineView(0, view);
+    const bool                             ok = data->GetStreamlineView(0, view);
     if (!ok)
     {
       std::cerr << "[SDMethods] GetStreamlineView returned false\n";
@@ -874,29 +868,27 @@ TestStreamlineDataMethods(const std::string & basePath)
   // ForEachStreamlineChunked() — count total vertices directly.
   {
     itk::SizeValueType totalVerts = 0;
-    data->ForEachStreamlineChunked(
-      [&](itk::SizeValueType,
-          const void *,
-          itk::SizeValueType count,
-          itk::TrxStreamlineData::CoordinateType,
-          itk::TrxStreamlineData::CoordinateSystem) { totalVerts += count; },
-      itk::TrxStreamlineData::CoordinateSystem::LPS);
+    data->ForEachStreamlineChunked([&](itk::SizeValueType,
+                                       const void *,
+                                       itk::SizeValueType count,
+                                       itk::TrxStreamlineData::CoordinateType,
+                                       itk::TrxStreamlineData::CoordinateSystem) { totalVerts += count; },
+                                   itk::TrxStreamlineData::CoordinateSystem::LPS);
     if (totalVerts != data->GetNumberOfVertices())
     {
-      std::cerr << "[SDMethods] ForEachStreamlineChunked vertex sum mismatch: "
-                << totalVerts << " vs " << data->GetNumberOfVertices() << "\n";
+      std::cerr << "[SDMethods] ForEachStreamlineChunked vertex sum mismatch: " << totalVerts << " vs "
+                << data->GetNumberOfVertices() << "\n";
       return false;
     }
 
     // Also exercise the RAS code path.
     itk::SizeValueType totalRas = 0;
-    data->ForEachStreamlineChunked(
-      [&](itk::SizeValueType,
-          const void *,
-          itk::SizeValueType count,
-          itk::TrxStreamlineData::CoordinateType,
-          itk::TrxStreamlineData::CoordinateSystem) { totalRas += count; },
-      itk::TrxStreamlineData::CoordinateSystem::RAS);
+    data->ForEachStreamlineChunked([&](itk::SizeValueType,
+                                       const void *,
+                                       itk::SizeValueType count,
+                                       itk::TrxStreamlineData::CoordinateType,
+                                       itk::TrxStreamlineData::CoordinateSystem) { totalRas += count; },
+                                   itk::TrxStreamlineData::CoordinateSystem::RAS);
     if (totalRas != data->GetNumberOfVertices())
     {
       std::cerr << "[SDMethods] ForEachStreamlineChunked RAS vertex sum mismatch\n";
@@ -1264,10 +1256,8 @@ TestParcellationDilation(const std::string & basePath)
     return false;
   }
   const auto names = result->GetGroupNames();
-  const bool hasA =
-    std::find(names.begin(), names.end(), "Dil_Region_A") != names.end();
-  const bool hasB =
-    std::find(names.begin(), names.end(), "Dil_Region_B") != names.end();
+  const bool hasA = std::find(names.begin(), names.end(), "Dil_Region_A") != names.end();
+  const bool hasB = std::find(names.begin(), names.end(), "Dil_Region_B") != names.end();
   if (!hasA || !hasB)
   {
     std::cerr << "[ParcellationDilation] expected groups Dil_Region_A and Dil_Region_B\n";
@@ -1401,9 +1391,9 @@ TestParcellationMultiAtlas(const std::string & basePath)
 
   const auto names = result->GetGroupNames();
   for (const auto & expected : { std::string("AtlasP_Region_A"),
-                                  std::string("AtlasP_Region_B"),
-                                  std::string("AtlasQ_Region_A"),
-                                  std::string("AtlasQ_Region_B") })
+                                 std::string("AtlasP_Region_B"),
+                                 std::string("AtlasQ_Region_A"),
+                                 std::string("AtlasQ_Region_B") })
   {
     if (std::find(names.begin(), names.end(), expected) == names.end())
     {
@@ -1511,15 +1501,13 @@ TestParcellationCopyThrough(const std::string & basePath)
 static bool
 WriteTypedTrx(const std::string & path, trx::TrxScalarType dtype)
 {
-  trx::TrxStream stream;
+  trx::TrxStream  stream;
   Eigen::Matrix4f identity = Eigen::Matrix4f::Identity();
   stream.set_voxel_to_rasmm(identity);
   stream.set_dimensions({ 20u, 20u, 20u });
-  stream.push_streamline(std::vector<std::array<float, 3>>{ { { 1.0f, 2.0f, 3.0f } },
-                                                             { { 4.0f, 5.0f, 6.0f } },
-                                                             { { 7.0f, 8.0f, 9.0f } } });
   stream.push_streamline(
-    std::vector<std::array<float, 3>>{ { { 10.0f, 11.0f, 12.0f } }, { { 13.0f, 14.0f, 15.0f } } });
+    std::vector<std::array<float, 3>>{ { { 1.0f, 2.0f, 3.0f } }, { { 4.0f, 5.0f, 6.0f } }, { { 7.0f, 8.0f, 9.0f } } });
+  stream.push_streamline(std::vector<std::array<float, 3>>{ { { 10.0f, 11.0f, 12.0f } }, { { 13.0f, 14.0f, 15.0f } } });
   try
   {
     stream.finalize(path, dtype);
@@ -1577,12 +1565,11 @@ TestFloat16Data(const std::string & basePath)
   // TypedTrxHandle<half>::ForEachStreamlineRaw via the handle path.
   {
     itk::SizeValueType totalVerts = 0;
-    data->ForEachStreamlineChunked(
-      [&](itk::SizeValueType,
-          const void *,
-          itk::SizeValueType count,
-          itk::TrxStreamlineData::CoordinateType,
-          itk::TrxStreamlineData::CoordinateSystem) { totalVerts += count; });
+    data->ForEachStreamlineChunked([&](itk::SizeValueType,
+                                       const void *,
+                                       itk::SizeValueType count,
+                                       itk::TrxStreamlineData::CoordinateType,
+                                       itk::TrxStreamlineData::CoordinateSystem) { totalVerts += count; });
     if (totalVerts != 5)
     {
       std::cerr << "[Float16Data] ForEachStreamlineChunked (handle) vertex count wrong: " << totalVerts << "\n";
@@ -1600,13 +1587,12 @@ TestFloat16Data(const std::string & basePath)
   // the vector<Eigen::half> lambda instead of the handle path.
   {
     itk::SizeValueType totalVerts = 0;
-    data->ForEachStreamlineChunked(
-      [&](itk::SizeValueType,
-          const void *,
-          itk::SizeValueType count,
-          itk::TrxStreamlineData::CoordinateType,
-          itk::TrxStreamlineData::CoordinateSystem) { totalVerts += count; },
-      itk::TrxStreamlineData::CoordinateSystem::LPS);
+    data->ForEachStreamlineChunked([&](itk::SizeValueType,
+                                       const void *,
+                                       itk::SizeValueType count,
+                                       itk::TrxStreamlineData::CoordinateType,
+                                       itk::TrxStreamlineData::CoordinateSystem) { totalVerts += count; },
+                                   itk::TrxStreamlineData::CoordinateSystem::LPS);
     if (totalVerts != 5)
     {
       std::cerr << "[Float16Data] ForEachStreamlineChunked (positions) vertex count wrong: " << totalVerts << "\n";
@@ -1709,12 +1695,11 @@ TestFloat64Data(const std::string & basePath)
   // ForEachStreamlineChunked (handle path) — TypedTrxHandle<double>::ForEachStreamlineRaw.
   {
     itk::SizeValueType totalVerts = 0;
-    data->ForEachStreamlineChunked(
-      [&](itk::SizeValueType,
-          const void *,
-          itk::SizeValueType count,
-          itk::TrxStreamlineData::CoordinateType,
-          itk::TrxStreamlineData::CoordinateSystem) { totalVerts += count; });
+    data->ForEachStreamlineChunked([&](itk::SizeValueType,
+                                       const void *,
+                                       itk::SizeValueType count,
+                                       itk::TrxStreamlineData::CoordinateType,
+                                       itk::TrxStreamlineData::CoordinateSystem) { totalVerts += count; });
     if (totalVerts != 5)
     {
       std::cerr << "[Float64Data] ForEachStreamlineChunked (handle) vertex count wrong: " << totalVerts << "\n";
@@ -1729,13 +1714,12 @@ TestFloat64Data(const std::string & basePath)
   // ForEachStreamlineChunked AFTER positions loaded — double visit lambda.
   {
     itk::SizeValueType totalVerts = 0;
-    data->ForEachStreamlineChunked(
-      [&](itk::SizeValueType,
-          const void *,
-          itk::SizeValueType count,
-          itk::TrxStreamlineData::CoordinateType,
-          itk::TrxStreamlineData::CoordinateSystem) { totalVerts += count; },
-      itk::TrxStreamlineData::CoordinateSystem::LPS);
+    data->ForEachStreamlineChunked([&](itk::SizeValueType,
+                                       const void *,
+                                       itk::SizeValueType count,
+                                       itk::TrxStreamlineData::CoordinateType,
+                                       itk::TrxStreamlineData::CoordinateSystem) { totalVerts += count; },
+                                   itk::TrxStreamlineData::CoordinateSystem::LPS);
     if (totalVerts != 5)
     {
       std::cerr << "[Float64Data] ForEachStreamlineChunked (positions) vertex count wrong: " << totalVerts << "\n";
