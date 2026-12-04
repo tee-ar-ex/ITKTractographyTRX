@@ -115,7 +115,7 @@ ConvertVoxelToLps(const itk::TrxStreamlineData::MatrixType & ras)
 }
 
 bool
-GetVoxelToRasFromHeader(const json & header, TrxStreamlineData::MatrixType & ras)
+GetVoxelToRasFromHeader(const json11::Json & header, TrxStreamlineData::MatrixType & ras)
 {
   const auto rasValue = header["VOXEL_TO_RASMM"];
   if (!rasValue.is_array() || rasValue.array_items().size() != 4)
@@ -138,7 +138,7 @@ GetVoxelToRasFromHeader(const json & header, TrxStreamlineData::MatrixType & ras
 }
 
 bool
-GetDimensionsFromHeader(const json & header, TrxStreamlineData::DimensionsType & dims)
+GetDimensionsFromHeader(const json11::Json & header, TrxStreamlineData::DimensionsType & dims)
 {
   const auto dimsValue = header["DIMENSIONS"];
   if (!dimsValue.is_array() || dimsValue.array_items().size() != 3)
