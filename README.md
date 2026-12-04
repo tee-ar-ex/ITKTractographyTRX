@@ -17,6 +17,11 @@ TractographyTRX depends on `trx-cpp`, which provides the `trx-cpp::trx` CMake
 target. It is fetched automatically by default, or you can make it discoverable
 via `find_package(trx-cpp)` (e.g. by setting `trx-cpp_DIR`).
 
+A fetched trx-cpp (and the libzip it builds) is exported and installed with the
+module, so a project that calls `find_package(ITK COMPONENTS TractographyTRX)`,
+against an ITK build tree or an installed ITK, can also link `trx-cpp::trx` and
+include `<trx/trx.h>`. `test/FindPackageConsumer` is a minimal example.
+
 Benchmark builds additionally require Google Benchmark (`benchmark::benchmark`).
 
 ### Standalone build (requires ITK)

@@ -20,6 +20,87 @@ jobs:
         -DCMAKE_CXX_FLAGS=-w
       cmake-options: ""
 
+  find-package-consumer:
+    # Build ITK with this module in-tree (as ANTs' superbuild does), install it,
+    # and build test/FindPackageConsumer against the ITK build tree and then
+    # against the installed ITK alone.
+    name: find_package consumer (ITK ${{ matrix.itk-ref }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        itk-ref: [main, v5.4.8]
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_COMPRESS: "true"
+      CCACHE_MAXSIZE: 500M
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: TractographyTRX
+
+      - name: Checkout ITK
+        uses: actions/checkout@v4
+        with:
+          repository: InsightSoftwareConsortium/ITK
+          ref: ${{ matrix.itk-ref }}
+          path: ITK
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y ccache ninja-build
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-find-package-consumer-${{ runner.os }}-${{ matrix.itk-ref }}-${{ github.sha }}
+          restore-keys: ccache-find-package-consumer-${{ runner.os }}-${{ matrix.itk-ref }}-
+
+      - name: Put this module in the ITK source tree
+        # ITK_FREEZE_REMOTE_MODULES below keeps ITK from replacing it with the
+        # revision pinned in ITK's TractographyTRX.remote.cmake.
+        run: cp -r TractographyTRX ITK/Modules/Remote/TractographyTRX
+
+      - name: Configure ITK
+        run: |
+          cmake -S ITK -B ITK-build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=${{ github.workspace }}/ITK-install \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_C_FLAGS=-w \
+            -DCMAKE_CXX_FLAGS=-w \
+            -DBUILD_TESTING=OFF \
+            -DBUILD_EXAMPLES=OFF \
+            -DITK_BUILD_DEFAULT_MODULES=OFF \
+            -DModule_TractographyTRX=ON \
+            -DITK_FREEZE_REMOTE_MODULES=ON
+
+      - name: Build and install ITK
+        run: |
+          cmake --build ITK-build --parallel $(nproc)
+          cmake --install ITK-build
+
+      - name: Consumer against the ITK build tree
+        run: |
+          cmake -S TractographyTRX/test/FindPackageConsumer -B consumer-build-tree -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DITK_DIR=${{ github.workspace }}/ITK-build
+          cmake --build consumer-build-tree
+          ctest --test-dir consumer-build-tree --output-on-failure
+
+      - name: Consumer against the installed ITK
+        # Remove the ITK source and build trees first, so the install has to
+        # stand on its own.
+        run: |
+          rm -rf ITK ITK-build
+          cmake -S TractographyTRX/test/FindPackageConsumer -B consumer-install -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH=${{ github.workspace }}/ITK-install
+          cmake --build consumer-install
+          ctest --test-dir consumer-install --output-on-failure
+
   coverage:
     runs-on: ubuntu-latest
     env:
