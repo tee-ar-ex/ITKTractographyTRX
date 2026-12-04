@@ -10,6 +10,8 @@ if(NOT trx-cpp_FOUND)
     set(TRX_BUILD_TESTS OFF)
     set(TRX_BUILD_EXAMPLES OFF)
     set(TRX_BUILD_BENCHMARKS OFF)
+    # libzip builds its OSS-Fuzz executables by default.
+    set(BUILD_OSSFUZZ OFF)
     include(FetchContent)
 
     # Pass ITK-provided Eigen and ZLIB targets so trx-cpp skips its own
@@ -87,128 +89,63 @@ if(NOT trx-cpp_FOUND)
     )
     set(_saved_BUILD_SHARED_LIBS ${BUILD_SHARED_LIBS})
     set(BUILD_SHARED_LIBS OFF)
+    # Always build trx-cpp's vendored libzip. Otherwise trx-cpp's
+    # find_package(libzip CONFIG) picks up any libzip that happens to be
+    # installed on the build machine (e.g. Homebrew's), and the exported trx
+    # target then depends on a libzip::zip that projects using this ITK cannot
+    # resolve.
+    set(_saved_CMAKE_DISABLE_FIND_PACKAGE_libzip ${CMAKE_DISABLE_FIND_PACKAGE_libzip})
+    set(CMAKE_DISABLE_FIND_PACKAGE_libzip TRUE)
     FetchContent_MakeAvailable(trx_cpp)
+    set(CMAKE_DISABLE_FIND_PACKAGE_libzip ${_saved_CMAKE_DISABLE_FIND_PACKAGE_libzip})
+    unset(_saved_CMAKE_DISABLE_FIND_PACKAGE_libzip)
     set(BUILD_SHARED_LIBS ${_saved_BUILD_SHARED_LIBS})
     unset(_saved_BUILD_SHARED_LIBS)
-    if(TARGET trx)
-      set_target_properties(trx PROPERTIES POSITION_INDEPENDENT_CODE ON)
-      # trx-cpp includes <Eigen/Core>. ITK's internal Eigen is exposed only as
-      # <itkeigen/Eigen/...> (ITK v5, and ITK main since May 2026), so plain
-      # <Eigen/Core> does not resolve through ITK's Eigen target. In that case add
-      # the itkeigen directory to trx. When an include dir already holds
-      # Eigen/Core (e.g. ITK_USE_SYSTEM_EIGEN=ON), ITK's target provides it and
-      # nothing is added.
-      #
-      # trx is installed and exported, so the build-tree path (which is in ITK's
-      # source tree for in-tree/superbuild builds) must not reach the installed
-      # interface; installs use the itkeigen headers ITK installs instead.
-      itk_module_load(ITKEigen3)
-      foreach(_d ${ITKEigen3_INCLUDE_DIRS})
-        get_filename_component(_d "${_d}" ABSOLUTE)
-        if(EXISTS "${_d}/Eigen/Core")
-          break()
-        elseif(EXISTS "${_d}/itkeigen/Eigen/Core")
-          target_include_directories(trx PUBLIC
-            "$<BUILD_INTERFACE:${_d}/itkeigen>"
-            "$<INSTALL_INTERFACE:${ITK_INSTALL_INCLUDE_DIR}/itkeigen>"
-          )
-          message(STATUS "TractographyTRX Eigen include: ${_d}/itkeigen")
-          break()
-        endif()
-      endforeach()
-      unset(_d)
+    if(NOT TARGET trx OR NOT TARGET zip)
+      message(FATAL_ERROR
+        "TractographyTRX: fetching trx-cpp did not define the trx and zip targets.")
     endif()
-    if(TARGET zip)
-      set_target_properties(zip PROPERTIES POSITION_INDEPENDENT_CODE ON)
-      # Replace zip's ZLIB::ZLIB link dependency with the real ITK zlib target.
-      # ZLIB::ZLIB is our bridge target for configure-time find_package(ZLIB),
-      # but it won't exist when a downstream project loads the installed
-      # ITKTargets.cmake. The ITK zlib target (ITKZLIBModule) IS in the export
-      # set and resolves correctly after installation.
-      foreach(_prop LINK_LIBRARIES INTERFACE_LINK_LIBRARIES)
-        get_target_property(_libs zip ${_prop})
-        if(_libs)
-          string(REPLACE "ZLIB::ZLIB" "${TRX_ZLIB_TARGET}" _libs "${_libs}")
-          set_target_properties(zip PROPERTIES ${_prop} "${_libs}")
-        endif()
-      endforeach()
-      unset(_libs)
-      unset(_prop)
+    # src/CMakeLists.txt exports and installs trx and zip with this module's
+    # targets, under these names. ITK 6 exports its targets in the ITK::
+    # namespace; ITK 5 exports them without one, so prefix the names there to
+    # avoid clashing with a consumer's own trx or zip targets.
+    set(TractographyTRX_TRX_CPP_FETCHED TRUE)
+    if(ITK_LIBRARY_NAMESPACE)
+      set(TractographyTRX_TRX_EXPORT_NAME "${ITK_LIBRARY_NAMESPACE}::trx")
+      set(TractographyTRX_ZIP_EXPORT_NAME "${ITK_LIBRARY_NAMESPACE}::zip")
+    else()
+      set(TractographyTRX_TRX_EXPORT_NAME "itktrx")
+      set(TractographyTRX_ZIP_EXPORT_NAME "itkzip")
     endif()
-
-    # Install fetched targets into ITKTargets so the export set is complete.
-    # Guard with a GLOBAL PROPERTY: resets each cmake run (preventing stale
-    # "not in export set" errors) but survives within a run (preventing
-    # duplicate-install errors if this file is processed twice).
-    get_property(_trx_already_installed GLOBAL PROPERTY TractographyTRX_fetched_targets_installed SET)
-    if(_trx_already_installed)
-      unset(_trx_already_installed)
-      return()
-    endif()
-    set_property(GLOBAL PROPERTY TractographyTRX_fetched_targets_installed TRUE)
-    unset(_trx_already_installed)
-    set(_TractographyTRX_install_archive_dir "${ITK_INSTALL_ARCHIVE_DIR}")
-    set(_TractographyTRX_install_library_dir "${ITK_INSTALL_LIBRARY_DIR}")
-    set(_TractographyTRX_install_runtime_dir "${ITK_INSTALL_RUNTIME_DIR}")
-    if(NOT _TractographyTRX_install_archive_dir)
-      set(_TractographyTRX_install_archive_dir "lib")
-    endif()
-    if(NOT _TractographyTRX_install_library_dir)
-      set(_TractographyTRX_install_library_dir "lib")
-    endif()
-    if(NOT _TractographyTRX_install_runtime_dir)
-      set(_TractographyTRX_install_runtime_dir "bin")
-    endif()
-    foreach(_fetched_target trx zip)
-      if(TARGET ${_fetched_target})
-        get_target_property(_aliased ${_fetched_target} ALIASED_TARGET)
-        get_target_property(_imported ${_fetched_target} IMPORTED)
-        if(NOT _aliased AND NOT _imported)
-          install(TARGETS ${_fetched_target}
-            EXPORT ITKTargets
-            ARCHIVE DESTINATION ${_TractographyTRX_install_archive_dir}
-            LIBRARY DESTINATION ${_TractographyTRX_install_library_dir}
-            RUNTIME DESTINATION ${_TractographyTRX_install_runtime_dir}
-          )
-        endif()
-        unset(_aliased)
-        unset(_imported)
-      endif()
-    endforeach()
-    unset(_fetched_target)
-    unset(_TractographyTRX_install_archive_dir)
-    unset(_TractographyTRX_install_library_dir)
-    unset(_TractographyTRX_install_runtime_dir)
   else()
     find_package(trx-cpp REQUIRED)
   endif()
 endif()
 
-# Export code: restore trx-cpp target for downstream consumers (e.g. ANTs)
-# that find_package(ITK COMPONENTS TractographyTRX). The 'trx' and 'zip'
-# targets are in ITKTargets already; we just need the trx-cpp::trx alias.
-set(TractographyTRX_EXPORT_CODE_COMMON [=[
-
+# Export code: define trx-cpp::trx for projects that
+# find_package(ITK COMPONENTS TractographyTRX) (e.g. ANTs), from either the ITK
+# build tree or an installed ITK.
+if(TractographyTRX_TRX_CPP_FETCHED)
+  # trx is exported with this module's targets (see src/CMakeLists.txt) as
+  # ${TractographyTRX_TRX_EXPORT_NAME}; forward trx-cpp::trx to it. For an
+  # externally built module, this code runs before the module's targets file is
+  # loaded, so the forwarded target is resolved only when the consumer generates.
+  set(TractographyTRX_EXPORT_CODE_COMMON "
 if(NOT TARGET trx-cpp::trx)
-  find_package(trx-cpp QUIET CONFIG)
-endif()
-
-if(NOT TARGET trx-cpp::trx)
-  find_library(_TractographyTRX_trx_library
-    NAMES trx
-    PATHS "${ITK_DIR}/lib"
-    NO_DEFAULT_PATH
+  add_library(trx-cpp::trx INTERFACE IMPORTED)
+  set_target_properties(trx-cpp::trx PROPERTIES
+    INTERFACE_LINK_LIBRARIES \"${TractographyTRX_TRX_EXPORT_NAME}\"
   )
-  if(_TractographyTRX_trx_library)
-    add_library(trx-cpp::trx UNKNOWN IMPORTED)
-    set_target_properties(trx-cpp::trx PROPERTIES
-      IMPORTED_LOCATION "${_TractographyTRX_trx_library}"
-    )
-  endif()
-  unset(_TractographyTRX_trx_library CACHE)
-  unset(_TractographyTRX_trx_library)
 endif()
-]=])
+")
+else()
+  # trx-cpp came from find_package(trx-cpp); find the same package again.
+  set(TractographyTRX_EXPORT_CODE_COMMON "
+if(NOT TARGET trx-cpp::trx)
+  find_package(trx-cpp CONFIG QUIET HINTS \"${trx-cpp_DIR}\")
+endif()
+")
+endif()
 
 set(TractographyTRX_EXPORT_CODE_BUILD "${TractographyTRX_EXPORT_CODE_COMMON}")
 set(TractographyTRX_EXPORT_CODE_INSTALL "${TractographyTRX_EXPORT_CODE_COMMON}")
