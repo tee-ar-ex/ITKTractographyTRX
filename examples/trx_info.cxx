@@ -101,7 +101,7 @@ PrintDpsSummary(const itk::TrxStreamlineData * data, bool verboseFields)
   for (const auto & name : dpsNames)
   {
     const auto values = data->GetDpsField(name);
-    size_t nCols = 0;
+    size_t     nCols = 0;
     if (nStreamlines > 0 && values.size() % nStreamlines == 0)
     {
       nCols = values.size() / nStreamlines;
@@ -133,7 +133,7 @@ PrintDpvSummary(const itk::TrxStreamlineData * data, bool verboseFields)
   for (const auto & name : dpvNames)
   {
     const auto values = data->GetDpvField(name);
-    size_t nCols = 0;
+    size_t     nCols = 0;
     if (nVertices > 0 && values.size() % nVertices == 0)
     {
       nCols = values.size() / nVertices;

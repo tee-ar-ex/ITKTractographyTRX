@@ -76,8 +76,8 @@ TrxStreamlineData::TransformInPlaceChunked(const TTransform * transform, SizeVal
 template <typename TTransform>
 void
 TrxStreamlineData::TransformToWriterChunked(const TTransform * transform,
-                                            TrxStreamWriter * writer,
-                                            SizeValueType reservePoints) const
+                                            TrxStreamWriter *  writer,
+                                            SizeValueType      reservePoints) const
 {
   if (transform == nullptr)
   {
@@ -95,10 +95,7 @@ TrxStreamlineData::TransformToWriterChunked(const TTransform * transform,
     buffer.reserve(static_cast<size_t>(reservePoints));
   }
 
-  auto visit = [&](const void * raw,
-                   SizeValueType count,
-                   CoordinateType coordType,
-                   CoordinateSystem coordSystem) {
+  auto visit = [&](const void * raw, SizeValueType count, CoordinateType coordType, CoordinateSystem coordSystem) {
     if (coordSystem != CoordinateSystem::LPS)
     {
       itkExceptionMacro("TransformToWriterChunked requires LPS coordinates.");
@@ -110,7 +107,7 @@ TrxStreamlineData::TransformToWriterChunked(const TTransform * transform,
       for (SizeValueType i = 0; i < count; ++i)
       {
         const SizeValueType base = i * 3;
-        PointType point;
+        PointType           point;
         point[0] = static_cast<double>(src[base]);
         point[1] = static_cast<double>(src[base + 1]);
         point[2] = static_cast<double>(src[base + 2]);
@@ -123,7 +120,7 @@ TrxStreamlineData::TransformToWriterChunked(const TTransform * transform,
       for (SizeValueType i = 0; i < count; ++i)
       {
         const SizeValueType base = i * 3;
-        PointType point;
+        PointType           point;
         point[0] = src[base];
         point[1] = src[base + 1];
         point[2] = src[base + 2];
@@ -136,7 +133,7 @@ TrxStreamlineData::TransformToWriterChunked(const TTransform * transform,
       for (SizeValueType i = 0; i < count; ++i)
       {
         const SizeValueType base = i * 3;
-        PointType point;
+        PointType           point;
         point[0] = static_cast<double>(src[base]);
         point[1] = static_cast<double>(src[base + 1]);
         point[2] = static_cast<double>(src[base + 2]);
@@ -161,9 +158,9 @@ TrxStreamlineData::TransformToWriterChunked(const TTransform * transform,
 template <typename TTransform>
 void
 TrxStreamlineData::TransformToWriterChunkedReuseBuffer(const TTransform * transform,
-                                                       TrxStreamWriter * writer,
-                                                       StreamlineType & buffer,
-                                                       SizeValueType reservePoints) const
+                                                       TrxStreamWriter *  writer,
+                                                       StreamlineType &   buffer,
+                                                       SizeValueType      reservePoints) const
 {
   if (transform == nullptr)
   {
@@ -179,10 +176,7 @@ TrxStreamlineData::TransformToWriterChunkedReuseBuffer(const TTransform * transf
     buffer.reserve(static_cast<size_t>(reservePoints));
   }
 
-  auto visit = [&](const void * raw,
-                   SizeValueType count,
-                   CoordinateType coordType,
-                   CoordinateSystem coordSystem) {
+  auto visit = [&](const void * raw, SizeValueType count, CoordinateType coordType, CoordinateSystem coordSystem) {
     if (coordSystem != CoordinateSystem::LPS)
     {
       itkExceptionMacro("TransformToWriterChunkedReuseBuffer requires LPS coordinates.");
@@ -194,7 +188,7 @@ TrxStreamlineData::TransformToWriterChunkedReuseBuffer(const TTransform * transf
       for (SizeValueType i = 0; i < count; ++i)
       {
         const SizeValueType base = i * 3;
-        PointType point;
+        PointType           point;
         point[0] = static_cast<double>(src[base]);
         point[1] = static_cast<double>(src[base + 1]);
         point[2] = static_cast<double>(src[base + 2]);
@@ -207,7 +201,7 @@ TrxStreamlineData::TransformToWriterChunkedReuseBuffer(const TTransform * transf
       for (SizeValueType i = 0; i < count; ++i)
       {
         const SizeValueType base = i * 3;
-        PointType point;
+        PointType           point;
         point[0] = src[base];
         point[1] = src[base + 1];
         point[2] = src[base + 2];
@@ -220,7 +214,7 @@ TrxStreamlineData::TransformToWriterChunkedReuseBuffer(const TTransform * transf
       for (SizeValueType i = 0; i < count; ++i)
       {
         const SizeValueType base = i * 3;
-        PointType point;
+        PointType           point;
         point[0] = static_cast<double>(src[base]);
         point[1] = static_cast<double>(src[base + 1]);
         point[2] = static_cast<double>(src[base + 2]);
@@ -245,8 +239,8 @@ TrxStreamlineData::TransformToWriterChunkedReuseBuffer(const TTransform * transf
 
 template <typename TTransform>
 void
-TrxStreamlineData::TransformToWriterChunkedReuseVnlBuffer(const TTransform * transform,
-                                                          TrxStreamWriter * writer,
+TrxStreamlineData::TransformToWriterChunkedReuseVnlBuffer(const TTransform *   transform,
+                                                          TrxStreamWriter *    writer,
                                                           vnl_matrix<double> & buffer) const
 {
   if (transform == nullptr)
@@ -258,10 +252,7 @@ TrxStreamlineData::TransformToWriterChunkedReuseVnlBuffer(const TTransform * tra
     itkExceptionMacro("Writer is null.");
   }
 
-  auto visit = [&](const void * raw,
-                   SizeValueType count,
-                   CoordinateType coordType,
-                   CoordinateSystem coordSystem) {
+  auto visit = [&](const void * raw, SizeValueType count, CoordinateType coordType, CoordinateSystem coordSystem) {
     if (coordSystem != CoordinateSystem::LPS)
     {
       itkExceptionMacro("TransformToWriterChunkedReuseVnlBuffer requires LPS coordinates.");
@@ -280,7 +271,7 @@ TrxStreamlineData::TransformToWriterChunkedReuseVnlBuffer(const TTransform * tra
       for (SizeValueType i = 0; i < count; ++i)
       {
         const SizeValueType base = i * 3;
-        PointType point;
+        PointType           point;
         point[0] = static_cast<double>(src[base]);
         point[1] = static_cast<double>(src[base + 1]);
         point[2] = static_cast<double>(src[base + 2]);
@@ -296,7 +287,7 @@ TrxStreamlineData::TransformToWriterChunkedReuseVnlBuffer(const TTransform * tra
       for (SizeValueType i = 0; i < count; ++i)
       {
         const SizeValueType base = i * 3;
-        PointType point;
+        PointType           point;
         point[0] = src[base];
         point[1] = src[base + 1];
         point[2] = src[base + 2];
@@ -312,7 +303,7 @@ TrxStreamlineData::TransformToWriterChunkedReuseVnlBuffer(const TTransform * tra
       for (SizeValueType i = 0; i < count; ++i)
       {
         const SizeValueType base = i * 3;
-        PointType point;
+        PointType           point;
         point[0] = static_cast<double>(src[base]);
         point[1] = static_cast<double>(src[base + 1]);
         point[2] = static_cast<double>(src[base + 2]);

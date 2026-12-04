@@ -50,7 +50,7 @@ RasToVoxelState
 BuildRasToVoxelState(const RefImageType * image)
 {
   RasToVoxelState state;
-  const auto buffered = image->GetBufferedRegion();
+  const auto      buffered = image->GetBufferedRegion();
   state.bufferStart = buffered.GetIndex();
   state.bufferSize = buffered.GetSize();
 
@@ -193,10 +193,10 @@ void
 TrxGroupTdiMapper::Update()
 {
   if (m_GroupName.empty())
-  if (m_ReferenceImageFileName.empty())
-  {
-    itkGenericExceptionMacro("ReferenceImageFileName is empty.");
-  }
+    if (m_ReferenceImageFileName.empty())
+    {
+      itkGenericExceptionMacro("ReferenceImageFileName is empty.");
+    }
   if (m_Options.mappingMode != MappingMode::NearestUniqueVoxelPerStreamline)
   {
     itkGenericExceptionMacro("Unsupported mapping mode.");
@@ -236,14 +236,14 @@ TrxGroupTdiMapper::Update()
   m_Output->SetRegions(ref->GetLargestPossibleRegion());
   m_Output->Allocate(true);
 
-  const auto outRegion = m_Output->GetBufferedRegion();
-  const auto outStart = outRegion.GetIndex();
-  const auto outSize = outRegion.GetSize();
+  const auto   outRegion = m_Output->GetBufferedRegion();
+  const auto   outStart = outRegion.GetIndex();
+  const auto   outSize = outRegion.GetSize();
   const size_t nx = outSize[0];
   const size_t ny = outSize[1];
   const size_t nz = outSize[2];
   const size_t nVoxels = nx * ny * nz;
-  auto *        outBuffer = m_Output->GetBufferPointer();
+  auto *       outBuffer = m_Output->GetBufferPointer();
   if (!outBuffer)
   {
     itkGenericExceptionMacro("Failed to allocate output image buffer.");
@@ -255,9 +255,9 @@ TrxGroupTdiMapper::Update()
     counts.assign(nVoxels, 0.0f);
   }
 
-  const auto nStreamlines = data->GetNumberOfStreamlines();
+  const auto           nStreamlines = data->GetNumberOfStreamlines();
   std::vector<uint8_t> inGroup(static_cast<size_t>(nStreamlines), 1);
-  bool hasAnySelector = false;
+  bool                 hasAnySelector = false;
 
   if (!m_GroupName.empty())
   {
@@ -326,9 +326,9 @@ TrxGroupTdiMapper::Update()
   const auto rasToVoxel = BuildRasToVoxelState(ref);
 
   data->ForEachStreamlineChunked(
-    [&](TrxStreamlineData::SizeValueType streamlineIndex,
-        const void *                    xyz,
-        TrxStreamlineData::SizeValueType nPts,
+    [&](TrxStreamlineData::SizeValueType  streamlineIndex,
+        const void *                      xyz,
+        TrxStreamlineData::SizeValueType  nPts,
         TrxStreamlineData::CoordinateType coordType,
         TrxStreamlineData::CoordinateSystem /*cs*/) {
       if (streamlineIndex >= nStreamlines || !inGroup[streamlineIndex] || xyz == nullptr || nPts == 0)
@@ -449,11 +449,11 @@ TrxGroupTdiMapper::PrintSelf(std::ostream & os, Indent indent) const
   os << indent << "InputFileName: " << m_InputFileName << '\n';
   os << indent << "GroupName: " << m_GroupName << '\n';
   os << indent << "ReferenceImageFileName: " << m_ReferenceImageFileName << '\n';
-  os << indent << "Options.VoxelStatistic: "
-     << (m_Options.voxelStatistic == VoxelStatistic::Sum ? "Sum" : "Mean") << '\n';
+  os << indent << "Options.VoxelStatistic: " << (m_Options.voxelStatistic == VoxelStatistic::Sum ? "Sum" : "Mean")
+     << '\n';
   os << indent << "Options.MappingMode: NearestUniqueVoxelPerStreamline\n";
-  os << indent << "Options.WeightField: "
-     << (m_Options.weightField.has_value() ? *m_Options.weightField : "(none)") << '\n';
+  os << indent << "Options.WeightField: " << (m_Options.weightField.has_value() ? *m_Options.weightField : "(none)")
+     << '\n';
   os << indent << "HasSelectedStreamlineIds: " << (m_HasSelectedStreamlineIds ? "On" : "Off") << '\n';
   os << indent << "SelectedStreamlineIds: " << m_SelectedStreamlineIds.size() << '\n';
 }

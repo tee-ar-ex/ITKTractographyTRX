@@ -88,7 +88,7 @@ LoadRasmmCoords(const fs::path & path)
     throw std::runtime_error("Coordinate file does not contain triples of floats.");
   }
 
-  const size_t count = values.size() / 3;
+  const size_t                       count = values.size() / 3;
   std::vector<itk::Point<double, 3>> coords;
   coords.reserve(count);
   for (size_t i = 0; i < count; ++i)
@@ -137,7 +137,7 @@ LoadTrxAsRasPoints(const fs::path & path)
 bool
 CompareSamples(const std::vector<itk::Point<double, 3>> & actual,
                const std::vector<itk::Point<double, 3>> & expected,
-               double                                      tol)
+               double                                     tol)
 {
   if (actual.size() != expected.size())
   {

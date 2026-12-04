@@ -95,17 +95,17 @@ public:
 
   /** Add a streamline with per-streamline and per-vertex values. */
   void
-  PushStreamline(const StreamlineType &                                       points,
-                 const std::map<std::string, double> &                        dpsValues = {},
-                 const std::map<std::string, std::vector<double>> &           dpvValues = {},
-                 const std::vector<std::string> &                             groupNames = {});
+  PushStreamline(const StreamlineType &                             points,
+                 const std::map<std::string, double> &              dpsValues = {},
+                 const std::map<std::string, std::vector<double>> & dpvValues = {},
+                 const std::vector<std::string> &                   groupNames = {});
 
   /** Add a streamline provided as an N-by-3 matrix of LPS coordinates. */
   void
-  PushStreamline(const vnl_matrix<double> &                                   points,
-                 const std::map<std::string, double> &                        dpsValues = {},
-                 const std::map<std::string, std::vector<double>> &           dpvValues = {},
-                 const std::vector<std::string> &                             groupNames = {});
+  PushStreamline(const vnl_matrix<double> &                         points,
+                 const std::map<std::string, double> &              dpsValues = {},
+                 const std::map<std::string, std::vector<double>> & dpvValues = {},
+                 const std::vector<std::string> &                   groupNames = {});
 
   /** Finalize and write TRX file. */
   void
@@ -118,7 +118,7 @@ protected:
 private:
   struct FieldSpec
   {
-    std::string       dtype;
+    std::string         dtype;
     std::vector<double> values;
   };
 
@@ -129,8 +129,7 @@ private:
   ValidateDpsValues(const std::map<std::string, double> & dpsValues) const;
 
   void
-  ValidateDpvValues(const std::map<std::string, std::vector<double>> & dpvValues,
-                    size_t                                            pointCount) const;
+  ValidateDpvValues(const std::map<std::string, std::vector<double>> & dpvValues, size_t pointCount) const;
 
   std::vector<float>
   FlattenPointsToRas(const StreamlineType & points) const;
@@ -142,22 +141,22 @@ private:
   bool        m_UseCompression{ false };
   size_t      m_PositionsBufferMaxBytes{ 0 };
 
-  bool       m_HasVoxelToRas{ false };
-  bool       m_HasVoxelToLps{ false };
-  bool       m_HasDimensions{ false };
-  MatrixType m_VoxelToRasMatrix{};
-  MatrixType m_VoxelToLpsMatrix{};
+  bool           m_HasVoxelToRas{ false };
+  bool           m_HasVoxelToLps{ false };
+  bool           m_HasDimensions{ false };
+  MatrixType     m_VoxelToRasMatrix{};
+  MatrixType     m_VoxelToLpsMatrix{};
   DimensionsType m_Dimensions{ { 0, 0, 0 } };
 
   struct TrxStreamImpl;
   std::unique_ptr<TrxStreamImpl> m_Stream;
-  size_t                          m_StreamlineCount{ 0 };
-  size_t                          m_VertexCount{ 0 };
-  bool                            m_Finalized{ false };
+  size_t                         m_StreamlineCount{ 0 };
+  size_t                         m_VertexCount{ 0 };
+  bool                           m_Finalized{ false };
 
-  std::map<std::string, FieldSpec>                m_Dps;
-  std::map<std::string, FieldSpec>                m_Dpv;
-  std::map<std::string, std::vector<uint32_t>>    m_Groups;
+  std::map<std::string, FieldSpec>             m_Dps;
+  std::map<std::string, FieldSpec>             m_Dpv;
+  std::map<std::string, std::vector<uint32_t>> m_Groups;
 };
 } // end namespace itk
 

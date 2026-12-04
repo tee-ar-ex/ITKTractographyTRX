@@ -129,21 +129,21 @@ DilateLabelImage(LabelImageType::Pointer image, unsigned int radius)
 /** Per-atlas lookup state computed once and reused for every streamline. */
 struct AtlasState
 {
-  const int32_t *                     buffer{ nullptr };
-  itk::Index<3>                       bufferStart;
-  itk::Size<3>                        bufferSize;
-  std::array<double, 9>               M{};
-  std::array<double, 3>               origin{};
-  std::map<int32_t, std::string>      labelMap;
-  std::string                         prefix;
+  const int32_t *                buffer{ nullptr };
+  itk::Index<3>                  bufferStart;
+  itk::Size<3>                   bufferSize;
+  std::array<double, 9>          M{};
+  std::array<double, 3>          origin{};
+  std::map<int32_t, std::string> labelMap;
+  std::string                    prefix;
   // Held here to keep the image buffer alive.
-  LabelImageType::Pointer             image;
+  LabelImageType::Pointer image;
 };
 
 AtlasState
-BuildAtlasState(LabelImageType::Pointer image,
+BuildAtlasState(LabelImageType::Pointer                image,
                 const std::map<int32_t, std::string> & labelMap,
-                const std::string & prefix)
+                const std::string &                    prefix)
 {
   AtlasState s;
   s.image = image;
@@ -180,9 +180,12 @@ PhysicalToIndex(const AtlasState & atlas, double px, double py, double pz, int &
   const double dx = px - atlas.origin[0];
   const double dy = py - atlas.origin[1];
   const double dz = pz - atlas.origin[2];
-  i = static_cast<int>(itk::Math::RoundHalfIntegerUp<IndexValueType>(atlas.M[0] * dx + atlas.M[1] * dy + atlas.M[2] * dz));
-  j = static_cast<int>(itk::Math::RoundHalfIntegerUp<IndexValueType>(atlas.M[3] * dx + atlas.M[4] * dy + atlas.M[5] * dz));
-  k = static_cast<int>(itk::Math::RoundHalfIntegerUp<IndexValueType>(atlas.M[6] * dx + atlas.M[7] * dy + atlas.M[8] * dz));
+  i = static_cast<int>(
+    itk::Math::RoundHalfIntegerUp<IndexValueType>(atlas.M[0] * dx + atlas.M[1] * dy + atlas.M[2] * dz));
+  j = static_cast<int>(
+    itk::Math::RoundHalfIntegerUp<IndexValueType>(atlas.M[3] * dx + atlas.M[4] * dy + atlas.M[5] * dz));
+  k = static_cast<int>(
+    itk::Math::RoundHalfIntegerUp<IndexValueType>(atlas.M[6] * dx + atlas.M[7] * dy + atlas.M[8] * dz));
 
   const int startI = atlas.bufferStart[0];
   const int startJ = atlas.bufferStart[1];
@@ -204,15 +207,13 @@ LabelAt(const AtlasState & atlas, int i, int j, int k)
   const size_t localI = static_cast<size_t>(i - atlas.bufferStart[0]);
   const size_t localJ = static_cast<size_t>(j - atlas.bufferStart[1]);
   const size_t localK = static_cast<size_t>(k - atlas.bufferStart[2]);
-  return atlas.buffer[localI +
-                      localJ * atlas.bufferSize[0] +
-                      localK * atlas.bufferSize[0] * atlas.bufferSize[1]];
+  return atlas.buffer[localI + localJ * atlas.bufferSize[0] + localK * atlas.bufferSize[0] * atlas.bufferSize[1]];
 }
 
 size_t
 ComputeArtifactSizeBytes(const std::string & path)
 {
-  std::error_code         ec;
+  std::error_code             ec;
   const std::filesystem::path p(path);
   if (!std::filesystem::exists(p, ec))
   {
@@ -245,7 +246,7 @@ ComputeArtifactSizeBytes(const std::string & path)
 void
 CopyTrxArtifact(const std::string & source, const std::string & destination)
 {
-  std::error_code ec;
+  std::error_code             ec;
   const std::filesystem::path srcPath(source);
   const std::filesystem::path dstPath(destination);
   if (srcPath.empty() || dstPath.empty())
@@ -295,8 +296,8 @@ CopyTrxArtifact(const std::string & source, const std::string & destination)
   std::filesystem::copy_file(srcPath, dstPath, std::filesystem::copy_options::overwrite_existing, ec);
   if (ec)
   {
-    itkGenericExceptionMacro("Failed to copy input file '" << source << "' to '" << destination << "': "
-                                                           << ec.message());
+    itkGenericExceptionMacro("Failed to copy input file '" << source << "' to '" << destination
+                                                           << "': " << ec.message());
   }
 }
 
@@ -396,10 +397,10 @@ TrxParcellationLabeler::Update()
   const SizeValueType nStreamlines = m_Input->GetNumberOfStreamlines();
 
   m_Input->ForEachStreamlineChunked(
-    [&](SizeValueType slIdx,
-        const void *  xyz,
-        SizeValueType nPts,
-        TrxStreamlineData::CoordinateType   coordType,
+    [&](SizeValueType                     slIdx,
+        const void *                      xyz,
+        SizeValueType                     nPts,
+        TrxStreamlineData::CoordinateType coordType,
         TrxStreamlineData::CoordinateSystem /*cs*/) {
       if (!xyz || nPts == 0)
       {
@@ -478,7 +479,7 @@ TrxParcellationLabeler::Update()
       {
         continue;
       }
-      const std::string groupName = atlas.prefix + "_" + it->second;
+      const std::string     groupName = atlas.prefix + "_" + it->second;
       std::vector<uint32_t> indices = kv.second;
       std::sort(indices.begin(), indices.end());
       allGroups[groupName] = std::move(indices);
@@ -537,9 +538,8 @@ TrxParcellationLabeler::Update()
     const size_t estimatedBytes = nVerts * sizeof(float);
     if (estimatedBytes > m_MaxDpvBytes)
     {
-      itkWarningMacro("DPV field '" << name << "' skipped: estimated size "
-                                    << estimatedBytes << " bytes exceeds MaxDpvBytes "
-                                    << m_MaxDpvBytes << ".");
+      itkWarningMacro("DPV field '" << name << "' skipped: estimated size " << estimatedBytes
+                                    << " bytes exceeds MaxDpvBytes " << m_MaxDpvBytes << ".");
       continue;
     }
     dpvData[name] = m_Input->GetDpvField(name);
@@ -584,10 +584,10 @@ TrxParcellationLabeler::Update()
   vnl_matrix<double> pointBuf;
 
   m_Input->ForEachStreamlineChunked(
-    [&](SizeValueType slIdx,
-        const void *  xyz,
-        SizeValueType nPts,
-        TrxStreamlineData::CoordinateType   coordType,
+    [&](SizeValueType                     slIdx,
+        const void *                      xyz,
+        SizeValueType                     nPts,
+        TrxStreamlineData::CoordinateType coordType,
         TrxStreamlineData::CoordinateSystem /*cs*/) {
       pointBuf.set_size(static_cast<unsigned int>(nPts), 3);
 
@@ -631,7 +631,7 @@ TrxParcellationLabeler::Update()
         const size_t vEnd = static_cast<size_t>(offsets[slIdx + 1]);
         for (const auto & kv : dpvData)
         {
-          const size_t nc = dpvNcols.at(kv.first);
+          const size_t        nc = dpvNcols.at(kv.first);
           std::vector<double> vals;
           vals.reserve((vEnd - vStart) * nc);
           for (size_t v = vStart; v < vEnd; ++v)
